@@ -147,7 +147,7 @@
     "formidable": "^3.5.4",
     "hangul-romanization": "^1.0.1",
     "hanzi-writer": "^3.7.3",
-    "i18next": "^26.5.4",
+    "i18next": "^27.2.11",
     "ioredis": "^6.0.0",
     "irc-framework": "^4.14.0",
     "jose": "^6.2.13",
