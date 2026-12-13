@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy - ryOS Docs</title>
+  <link rel="icon" href="/icons/mac-192.png">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    // Resolve dark mode before paint to avoid a flash. Priority:
+    //   1. ryOS parent window color scheme (when embedded same-origin, e.g. the
+    //      Internet Explorer app) — follows the OS dark-mode toggle live.
+    //   2. The browser's prefers-color-scheme (standalone docs viewing).
+    (function () {
+      var root = document.documentElement;
+      function parentScheme() {
+        try {
+          if (window.parent && window.parent !== window) {
+            var pdoc = window.parent.document;
+            if (pdoc && pdoc.documentElement) {
+              return pdoc.documentElement.getAttribute("data-os-color-scheme");
+            }
+          }
+        } catch (e) {
+          // Cross-origin parent — not readable, fall back to media query.
+        }
+        return undefined;
+      }
+      function resolveDark() {
+        var scheme = parentScheme();
+        if (scheme === "dark") return true;
+        if (scheme === "light" || scheme === "") return false;
+        // A null attribute means the parent simply isn't in dark mode; when
+        // embedded that still implies light. Only fall back to the media query
+        // when standalone.
+        if (scheme === null && window.parent && window.parent !== window) {
+          try {
+            // Confirm the parent is actually readable (same-origin) before trusting null.
+            void window.parent.document.documentElement;
+            return false;
+          } catch (e) {
+            /* unreadable -> standalone-style fallback */
+          }
+        }
+        return !!(
+          window.matchMedia &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches
+        );
+      }
+      function apply() {
+        var dark = resolveDark();
+        root.setAttribute("data-color-scheme", dark ? "dark" : "light");
+        window.__ryosDocsDark = dark;
+        // Mermaid bakes its palette into the SVG at render time, so re-render
+        // any diagrams when the scheme changes after the initial paint.
+        if (typeof window.__ryosDocsRenderMermaid === "function") {
+          window.__ryosDocsRenderMermaid();
+        }
+      }
+      apply();
+      window.__ryosDocsApplyScheme = apply;
+      try {
+        if (window.matchMedia) {
+          window
+            .matchMedia("(prefers-color-scheme: dark)")
+            .addEventListener("change", apply);
+        }
+      } catch (e) {
+        /* ignore */
+      }
+      // Live-follow the ryOS dark-mode toggle when embedded same-origin.
+      try {
+        if (window.parent && window.parent !== window) {
+          var pdoc = window.parent.document;
+          if (pdoc && pdoc.documentElement && window.MutationObserver) {
+            new MutationObserver(apply).observe(pdoc.documentElement, {
+              attributes: true,
+              attributeFilter: ["data-os-color-scheme"],
+            });
+          }
+        }
+      } catch (e) {
+        /* cross-origin parent — nothing to observe */
+      }
+    })();
+  </script>
+  <style>
+    @font-face { font-family: "Geneva"; src: url("/fonts/geneva-12.woff2") format("woff2"); }
+    @font-face { font-family: "Monaco"; src: url("/fonts/monacottf.woff2") format("woff2"); }
+
+    /* Color tokens — light defaults. Dark overrides live below, keyed on the
+       resolved data-color-scheme attribute (set by the head script) with a
+       prefers-color-scheme fallback for standalone viewing. */
+    :root {
+      --doc-bg: #fff;
+      --doc-text: #000;
+      --doc-text-secondary: #333;
+      --doc-text-tertiary: #666;
+      --doc-text-faint: #999;
+      --doc-link: #00f;
+      --doc-border: #ccc;
+      --doc-border-light: #ddd;
+      --doc-surface: #f0f0f0;
+      --doc-surface-alt: #f8f8f8;
+      --doc-hover-bg: #f0f0f0;
+      --doc-accent-bg: #000;
+      --doc-accent-text: #fff;
+      --doc-mermaid-node: #f8f8f8;
+      --doc-mermaid-stroke: #ccc;
+      --doc-mermaid-edge-label: #fff;
+      color-scheme: light;
+    }
+    :root[data-color-scheme="dark"] {
+      --doc-bg: #1e1e21;
+      --doc-text: #ededf0;
+      --doc-text-secondary: #c4c4ca;
+      --doc-text-tertiary: #9a9aa2;
+      --doc-text-faint: #6e6e74;
+      --doc-link: #6ba3ff;
+      --doc-border: rgba(255, 255, 255, 0.16);
+      --doc-border-light: rgba(255, 255, 255, 0.12);
+      --doc-surface: #2c2c30;
+      --doc-surface-alt: #27272b;
+      --doc-hover-bg: rgba(255, 255, 255, 0.08);
+      --doc-accent-bg: #ededf0;
+      --doc-accent-text: #1e1e21;
+      --doc-mermaid-node: #2c2c30;
+      --doc-mermaid-stroke: rgba(255, 255, 255, 0.22);
+      --doc-mermaid-edge-label: #1e1e21;
+      color-scheme: dark;
+    }
+    /* Standalone fallback: honor the OS preference unless the page was explicitly
+       resolved to light (data-color-scheme="light" wins over this block). */
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-color-scheme="light"]) {
+        --doc-bg: #1e1e21;
+        --doc-text: #ededf0;
+        --doc-text-secondary: #c4c4ca;
+        --doc-text-tertiary: #9a9aa2;
+        --doc-text-faint: #6e6e74;
+        --doc-link: #6ba3ff;
+        --doc-border: rgba(255, 255, 255, 0.16);
+        --doc-border-light: rgba(255, 255, 255, 0.12);
+        --doc-surface: #2c2c30;
+        --doc-surface-alt: #27272b;
+        --doc-hover-bg: rgba(255, 255, 255, 0.08);
+        --doc-accent-bg: #ededf0;
+        --doc-accent-text: #1e1e21;
+        --doc-mermaid-node: #2c2c30;
+        --doc-mermaid-stroke: rgba(255, 255, 255, 0.22);
+        --doc-mermaid-edge-label: #1e1e21;
+        color-scheme: dark;
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Geneva", system-ui, sans-serif;
+      font-size: 12px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      background: var(--doc-bg);
+      color: var(--doc-text);
+    }
+    a { color: var(--doc-link); }
+    a:hover { text-decoration: none; }
+    code, pre { font-family: "Monaco", monospace; font-size: 11px; }
+    code { background: var(--doc-surface); padding: 1px 4px; }
+    pre { background: var(--doc-surface-alt); border: 1px solid var(--doc-border-light); padding: 12px; overflow-x: auto; margin: 12px 0; }
+    pre code { background: none; padding: 0; }
+    
+    /* Layout */
+    .header {
+      position: sticky; top: 0; z-index: 10;
+      background: var(--doc-bg); border-bottom: 1px solid var(--doc-border);
+      padding: 0 16px; height: 40px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .header-left { display: flex; align-items: center; gap: 8px; }
+    .header-left img { width: 20px; height: 20px; display: block; }
+    .header-left span { font-weight: bold; }
+    .header-right { display: flex; align-items: center; gap: 16px; }
+    .header-right a { text-decoration: none; color: var(--doc-text-secondary); }
+    .header-right a:hover { color: var(--doc-text); }
+    .header-right .github { display: flex; align-items: center; gap: 4px; }
+    .header-right .launch { background: var(--doc-accent-bg); color: var(--doc-accent-text); padding: 4px 12px; }
+    
+    .container { display: flex; max-width: 1100px; margin: 0 auto; }
+    
+    .sidebar {
+      width: 220px; flex-shrink: 0;
+      border-right: 1px solid var(--doc-border);
+      padding: 12px;
+      position: sticky; top: 40px;
+      height: calc(100vh - 40px);
+      overflow-y: auto;
+    }
+    .sidebar a {
+      display: block; padding: 4px 8px; margin: 2px 0;
+      text-decoration: none; color: var(--doc-text-secondary);
+      font-size: 11px;
+    }
+    .sidebar a:hover { background: var(--doc-hover-bg); }
+    .sidebar a.active { background: var(--doc-accent-bg); color: var(--doc-accent-text); }
+    
+    /* Tree hierarchy styles */
+    .nav-group { margin: 4px 0; }
+    .nav-spacer { width: 8px; flex-shrink: 0; } /* Same width as toggle arrow */
+    .nav-no-toggle { cursor: default; }
+    .nav-toggle {
+      display: flex; align-items: center; gap: 4px;
+      background: none; border: none; padding: 0; width: 100%;
+      cursor: pointer; text-align: left; font: inherit; color: inherit;
+    }
+    .nav-toggle:hover { background: var(--doc-hover-bg); }
+    .nav-toggle svg { flex-shrink: 0; opacity: 0.6; transition: transform 0.2s; }
+    .nav-toggle a { flex: 1; padding: 4px 8px; margin: 0; pointer-events: auto; font-size: 11px; }
+    .nav-children { margin-left: 12px; overflow: hidden; transition: height 0.2s ease-out; }
+    .nav-child { padding-left: 8px !important; font-size: 10px !important; color: var(--doc-text-tertiary) !important; }
+    .nav-child:hover { color: var(--doc-text) !important; }
+    .nav-child.active { color: var(--doc-accent-text) !important; }
+    
+    .content { flex: 1; padding: 24px 32px; min-width: 0; }
+    
+    /* Typography */
+    h1 { font-size: 18px; border-bottom: 1px solid var(--doc-border); padding-bottom: 8px; margin-bottom: 16px; }
+    hr { border: none; border-top: 1px solid var(--doc-border); margin: 16px 0; }
+    h2 { font-size: 14px; margin: 24px 0 12px; }
+    h3 { font-size: 12px; margin: 16px 0 8px; }
+    h4 { font-size: 11px; margin: 12px 0 6px; font-weight: bold; }
+    p { margin: 8px 0; }
+    ul, ol { margin: 8px 0 8px 20px; }
+    li { margin: 4px 0; }
+    
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 11px; }
+    th, td { border: 1px solid var(--doc-border); padding: 6px 8px; text-align: left; }
+    th { background: var(--doc-surface); font-weight: bold; }
+    
+    /* Mermaid diagrams */
+    pre.mermaid { background: none; border: none; padding: 0; text-align: center; margin: 16px 0; }
+    .mermaid svg { max-width: 100%; height: auto; font-family: "Geneva", system-ui, sans-serif !important; }
+    .mermaid .node rect, .mermaid .node circle, .mermaid .node polygon { fill: var(--doc-mermaid-node) !important; stroke: var(--doc-mermaid-stroke) !important; }
+    .mermaid .edgeLabel { background: var(--doc-mermaid-edge-label) !important; font-size: 10px !important; }
+    .mermaid .label { font-size: 10px !important; }
+    .mermaid .nodeLabel { font-size: 10px !important; }
+    .mermaid .cluster-label { font-size: 10px !important; }
+    .mermaid .messageText { font-size: 10px !important; }
+    .mermaid .actor { font-size: 10px !important; }
+    .mermaid .labelText { font-size: 10px !important; }
+    
+    /* Collapsible details */
+    details { margin: 8px 0; }
+    details summary { 
+      cursor: pointer; 
+      color: var(--doc-text-tertiary); 
+      font-size: 11px;
+      padding: 4px 0;
+      user-select: none;
+    }
+    details summary:hover { color: var(--doc-text); }
+    details[open] summary { margin-bottom: 8px; }
+    details ul { margin-top: 0; }
+    
+    /* Navigation */
+    .nav { display: flex; justify-content: space-between; margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--doc-border); }
+    .nav a { text-decoration: none; color: var(--doc-text-secondary); }
+    .nav a:hover { color: var(--doc-text); }
+    
+    /* Mobile menu button */
+    .menu-btn { 
+      display: none; 
+      background: transparent; 
+      border: 0; 
+      padding: 4px; 
+      cursor: pointer; 
+      line-height: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      margin: 0;
+      color: inherit;
+    }
+    .menu-btn svg { display: block; width: 18px; height: 18px; pointer-events: none; }
+    @media screen and (max-width: 768px) {
+      .menu-btn { 
+        display: -webkit-flex !important;
+        display: flex !important; 
+        -webkit-align-items: center;
+        align-items: center; 
+        -webkit-justify-content: center;
+        justify-content: center;
+      }
+      .header-left img { display: none !important; }
+      .sidebar { 
+        position: fixed; left: -240px; top: 40px; 
+        width: 240px; height: calc(100vh - 40px);
+        background: var(--doc-bg); z-index: 20;
+        transition: left 0.2s;
+      }
+      .sidebar.open { left: 0; box-shadow: 2px 0 8px rgba(0,0,0,0.1); }
+      .content { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-left">
+      <button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+      <a href="/" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit">
+        <img src="/icons/mac-192.png" alt="ryOS" width="20" height="20">
+        <span>ryOS</span>
+      </a>
+      <span style="color:var(--doc-text-faint)">/</span>
+      <span style="color:var(--doc-text-tertiary)">Docs</span>
+    </div>
+    <div class="header-right">
+      <a href="https://github.com/ryokun6/ryos" target="_blank" class="github">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+      <a href="/" class="launch">Launch</a>
+    </div>
+  </header>
+  
+  <div class="container">
+    <nav class="sidebar">
+      <div class="nav-group ">
+  <button class="nav-toggle" onclick="toggleNavGroup(this)" aria-expanded="false">
+    <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor" style="transition: transform 0.2s; transform: rotate(0deg);">
+      <path d="M2 0v8l4-4z"/>
+    </svg>
+    <a href="/docs/overview" class="">1. Overview</a>
+  </button>
+  <div class="nav-children" style="display: none;">
+    <a href="/docs/architecture" class="nav-child ">1.1 Architecture & Build</a>
+    <a href="/docs/api-architecture" class="nav-child ">1.2 API Architecture</a>
+    <a href="/docs/self-hosting-vps" class="nav-child ">1.3 Self-hosting ryOS on a VPS or Coolify</a>
+  </div>
+</div>
+<div class="nav-group ">
+  <button class="nav-toggle" onclick="toggleNavGroup(this)" aria-expanded="false">
+    <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor" style="transition: transform 0.2s; transform: rotate(0deg);">
+      <path d="M2 0v8l4-4z"/>
+    </svg>
+    <a href="/docs/apps" class="">2. Apps</a>
+  </button>
+  <div class="nav-children" style="display: none;">
+    <a href="/docs/chats" class="nav-child ">2.1 Chats</a>
+    <a href="/docs/internet-explorer" class="nav-child ">2.2 Internet Explorer</a>
+    <a href="/docs/ipod" class="nav-child ">2.3 iPod</a>
+    <a href="/docs/karaoke" class="nav-child ">2.4 Karaoke</a>
+    <a href="/docs/textedit" class="nav-child ">2.5 TextEdit</a>
+    <a href="/docs/finder" class="nav-child ">2.6 Finder</a>
+    <a href="/docs/paint" class="nav-child ">2.7 Paint</a>
+    <a href="/docs/photo-booth" class="nav-child ">2.8 Photo Booth</a>
+    <a href="/docs/terminal" class="nav-child ">2.9 Terminal</a>
+    <a href="/docs/control-panels" class="nav-child ">2.10 Control Panels</a>
+    <a href="/docs/soundboard" class="nav-child ">2.11 Soundboard</a>
+    <a href="/docs/synth" class="nav-child ">2.12 Synth</a>
+    <a href="/docs/videos" class="nav-child ">2.13 Videos</a>
+    <a href="/docs/minesweeper" class="nav-child ">2.14 Minesweeper</a>
+    <a href="/docs/virtual-pc" class="nav-child ">2.15 Virtual PC</a>
+    <a href="/docs/admin" class="nav-child ">2.16 Admin</a>
+    <a href="/docs/applet-store" class="nav-child ">2.17 Applet Store</a>
+    <a href="/docs/stickies" class="nav-child ">2.18 Stickies</a>
+    <a href="/docs/infinite-mac" class="nav-child ">2.19 Infinite Mac</a>
+    <a href="/docs/winamp" class="nav-child ">2.20 Winamp</a>
+    <a href="/docs/calendar" class="nav-child ">2.21 Calendar</a>
+    <a href="/docs/dashboard" class="nav-child ">2.22 Dashboard</a>
+    <a href="/docs/contacts" class="nav-child ">2.23 Contacts</a>
+    <a href="/docs/books" class="nav-child ">2.24 Books</a>
+    <a href="/docs/tv" class="nav-child ">2.25 TV</a>
+    <a href="/docs/maps" class="nav-child ">2.26 Maps</a>
+    <a href="/docs/calculator" class="nav-child ">2.27 Calculator</a>
+    <a href="/docs/preview" class="nav-child ">2.28 Preview</a>
+    <a href="/docs/stuff" class="nav-child ">2.29 Stuff</a>
+    <a href="/docs/dictionary" class="nav-child ">2.30 Dictionary</a>
+    <a href="/docs/fitness" class="nav-child ">2.31 Fitness</a>
+  </div>
+</div>
+<div class="nav-group ">
+  <button class="nav-toggle" onclick="toggleNavGroup(this)" aria-expanded="false">
+    <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor" style="transition: transform 0.2s; transform: rotate(0deg);">
+      <path d="M2 0v8l4-4z"/>
+    </svg>
+    <a href="/docs/application-framework" class="">3. Application Framework</a>
+  </button>
+  <div class="nav-children" style="display: none;">
+    <a href="/docs/window-management" class="nav-child ">3.1 Window Management</a>
+    <a href="/docs/state-management" class="nav-child ">3.2 State Management</a>
+    <a href="/docs/theme-system" class="nav-child ">3.3 Theme System</a>
+    <a href="/docs/theme-architecture" class="nav-child ">3.3.1 Theme architecture (implementation)</a>
+    <a href="/docs/hooks-architecture" class="nav-child ">3.4 Hooks Architecture</a>
+    <a href="/docs/component-architecture" class="nav-child ">3.5 Component Architecture</a>
+  </div>
+</div>
+<div class="nav-group">
+  <div class="nav-toggle nav-no-toggle">
+    <span class="nav-spacer"></span>
+    <a href="/docs/ai-system" class="">4. AI System</a>
+  </div>
+</div>
+<div class="nav-group">
+  <div class="nav-toggle nav-no-toggle">
+    <span class="nav-spacer"></span>
+    <a href="/docs/file-system" class="">5. File System</a>
+  </div>
+</div>
+<div class="nav-group">
+  <div class="nav-toggle nav-no-toggle">
+    <span class="nav-spacer"></span>
+    <a href="/docs/audio-system" class="">6. Audio System</a>
+  </div>
+</div>
+<div class="nav-group ">
+  <button class="nav-toggle" onclick="toggleNavGroup(this)" aria-expanded="false">
+    <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor" style="transition: transform 0.2s; transform: rotate(0deg);">
+      <path d="M2 0v8l4-4z"/>
+    </svg>
+    <a href="/docs/ui-components" class="">7. UI Components and Shared Systems</a>
+  </button>
+  <div class="nav-children" style="display: none;">
+    <a href="/docs/component-library" class="nav-child ">7.1 Components</a>
+    <a href="/docs/i18n" class="nav-child ">7.2 i18n & Hooks</a>
+    <a href="/docs/icon-resources" class="nav-child ">7.3 Icon Resources</a>
+  </div>
+</div>
+<div class="nav-group ">
+  <button class="nav-toggle" onclick="toggleNavGroup(this)" aria-expanded="false">
+    <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor" style="transition: transform 0.2s; transform: rotate(0deg);">
+      <path d="M2 0v8l4-4z"/>
+    </svg>
+    <a href="/docs/api-reference" class="">8. API Reference</a>
+  </button>
+  <div class="nav-children" style="display: none;">
+    <a href="/docs/chat-api" class="nav-child ">8.1 Chat API</a>
+    <a href="/docs/song-api" class="nav-child ">8.2 Song API</a>
+    <a href="/docs/media-api" class="nav-child ">8.3 Media API</a>
+    <a href="/docs/auth-api" class="nav-child ">8.4 Auth API</a>
+    <a href="/docs/rooms-api" class="nav-child ">8.5 Rooms API</a>
+    <a href="/docs/messages-api" class="nav-child ">8.6 Messages API</a>
+    <a href="/docs/presence-api" class="nav-child ">8.7 Presence API</a>
+    <a href="/docs/ai-generation-apis" class="nav-child ">8.8 AI Endpoints</a>
+    <a href="/docs/utility-apis" class="nav-child ">8.9 Utility APIs</a>
+    <a href="/docs/api-design-guide" class="nav-child ">8.10 ryOS API Design Guide</a>
+    <a href="/docs/kosync-api" class="nav-child ">8.11 KOReader Progress Sync (kosync)</a>
+    <a href="/docs/opds-api" class="nav-child ">8.12 Books OPDS Catalog</a>
+  </div>
+</div>
+<div class="nav-group">
+  <div class="nav-toggle nav-no-toggle">
+    <span class="nav-spacer"></span>
+    <a href="/docs/changelog" class="">9. Changelog</a>
+  </div>
+</div>
+<div class="nav-group expanded">
+  <button class="nav-toggle" onclick="toggleNavGroup(this)" aria-expanded="true">
+    <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor" style="transition: transform 0.2s; transform: rotate(90deg);">
+      <path d="M2 0v8l4-4z"/>
+    </svg>
+    <a href="/docs/privacy" class="active">10. Privacy Policy</a>
+  </button>
+  <div class="nav-children" style="display: block;">
+    <a href="/docs/subtitles-privacy" class="nav-child ">10.1 ryOS Subtitles Privacy Policy</a>
+  </div>
+</div>
+<div class="nav-group">
+  <div class="nav-toggle nav-no-toggle">
+    <span class="nav-spacer"></span>
+    <a href="/docs/terms" class="">11. Terms of Service</a>
+  </div>
+</div>
+<div class="nav-group">
+  <div class="nav-toggle nav-no-toggle">
+    <span class="nav-spacer"></span>
+    <a href="/docs/support" class="">12. Support</a>
+  </div>
+</div>
+    </nav>
+    
+    <main class="content">
+      <article>
+        <h1>Privacy Policy</h1>
+<p>ryOS is a web-based desktop environment that runs almost entirely in your browser. This policy explains what data ryOS handles, why, where it is stored, who it may be shared with, and the rights you have over it. It is written to align with the EU/UK General Data Protection Regulation (GDPR) and similar privacy laws.</p>
+<p>For the Chrome extension, see the separate <a href="/docs/subtitles-privacy">ryOS Subtitles Privacy Policy</a>.</p>
+<em>Last updated: October 13, 2026.</em>
+<hr>
+<h2>Data controller and contact</h2>
+<p>The data controller for ryOS as hosted at <code>os.ryo.lu</code> is Ryo Lu. If you self-host ryOS, the operator of that deployment is the controller for their instance.</p>
+<p>For privacy questions, data-subject requests, or complaints, contact <strong>support@ryo.lu</strong>. You also have the right to lodge a complaint with your local data protection authority.</p>
+<hr>
+<h2>Summary</h2>
+<ul><li>ryOS stores most of your data <strong>locally in your browser</strong>. It never leaves your device unless you sign in and enable cloud sync, or use a feature that calls a server (such as AI chat).</li></ul><ul><li>ryOS does <strong>not</strong> use third-party advertising or cross-site tracking cookies. There is no Google Analytics, no advertising SDKs, and no behavioral ad profiling.</li><li>The only cookie ryOS sets is a functional, <code>HttpOnly</code> authentication cookie used after you log in.</li><li>First-party, privacy-conscious usage analytics are collected to keep the system running and improve it. Chat message contents are <strong>not</strong> collected by analytics.</li><li>You can export, reset, or delete your data at any time from <strong>Control Panels</strong>.</li><li>The ryOS Mobile iPhone app adds only the notification feature described below; it collects nothing else.</li></ul>
+<hr>
+<h2>Data stored locally on your device</h2>
+<p>Most ryOS state lives only in your browser and is never transmitted unless you opt into cloud sync: <ul><li><strong><code>localStorage</code></strong> — interface preferences (theme, language, wallpaper), window positions, and the state of apps (files metadata, Chats, Contacts, Calendar, Stickies, settings, and more).</li></ul><ul><li><strong><code>IndexedDB</code></strong> — file contents such as documents, images, and applets created in apps like TextEdit, Paint, and the Applet Store.</li><li><strong><code>sessionStorage</code></strong> — short-lived values such as reload guards and the current analytics session identifier.</li><li><strong>Service worker / PWA cache</strong> — application assets cached for offline use and faster loading.</li></ul></p>
+<p>You remain in control of this data. Clearing your browser storage, or using <strong>Control Panels → reset</strong>, removes it from your device.</p>
+<hr>
+<h2>Usage analytics</h2>
+<p>ryOS collects first-party usage analytics to understand how the system is used, diagnose problems, and improve features. These analytics are sent to ryOS's own API (<code>/api/analytics/events</code>) and are <strong>not</strong> shared with third-party analytics providers.</p>
+<strong>What is collected:</strong>
+<ul><li>Event metadata such as app launches and lifecycle events, navigation within Internet Explorer, settings changes, and authentication events (e.g. that a login occurred).</li></ul><ul><li>A randomly generated <strong>client identifier</strong> (<code>ryos:analytics:client-id</code>, stored in <code>localStorage</code>) and <strong>session identifier</strong> (<code>ryos:analytics:session-id</code>, stored in <code>sessionStorage</code>).</li><li>A coarse, country-level location derived from your IP address at the time of the request.</li><li>Basic technical information such as user agent.</li><li>Your username, only if you are signed in.</li></ul>
+<strong>What is not collected:</strong>
+<ul><li>The contents of your chat messages, documents, or files. Analytics records that an action happened, not what you wrote.</li></ul><ul><li>Precise location. Only a coarse country is derived, and your raw IP address is not retained as part of product analytics.</li></ul>
+<strong>Retention:</strong> aggregated API metrics are kept on a rolling basis (approximately 90 days) and then expire automatically.
+<hr>
+<h2>Cookies</h2>
+<p>ryOS sets a single functional cookie:</p>
+<table><thead><tr><th>Cookie</th><th>Purpose</th><th>Type</th></tr></thead><tbody><tr><td><code>ryos_auth</code></td><td>Keeps you signed in after login</td><td><code>HttpOnly</code>, <code>SameSite=Lax</code>, scoped to <code>/api</code></td></tr></tbody></table>
+<p>This cookie is strictly necessary for the authentication feature and is only set after you choose to log in. ryOS does not set advertising or cross-site tracking cookies, so no cookie-consent banner is required for non-essential tracking — there is none.</p>
+<hr>
+<h2>Accounts and cloud sync</h2>
+<p>Creating an account and using cloud sync are <strong>optional</strong>.</p>
+<p>If you register and sign in: <ul><li>Your username and credentials are stored on the server to authenticate you.</li></ul><ul><li>With cloud sync enabled, your local app state is replicated to the server (via <code>/api/sync/v2/*</code>) so it can be restored on other devices. Binary content (such as files and images) is content-addressed and de-duplicated.</li><li>You can log out, log out of all devices, change your password, or delete your account from <strong>Control Panels → Account</strong>.</li></ul></p>
+<p>If you never sign in, none of this data leaves your browser.</p>
+<hr>
+<h2>AI features</h2>
+<p>When you use an AI feature, the relevant input is sent to an AI provider to produce a response. The AI features are: <ul><li>Chats with Ryo and the desktop assistant, including images you attach.</li></ul><ul><li>Mentioning @ryo in a chat room. To reply, Ryo reads the room's recent messages along with the usernames of the people who posted them. This means messages you post in a room may be sent to the AI provider when anyone in that room mentions @ryo, not only when you do.</li><li>AI inside applets and the Books reader.</li><li>Generating applets, and creating TV channels from a description.</li><li>Internet Explorer's time-travel generation, which sends the URL and year you choose.</li><li>Audio transcription and translation.</li><li>"Remove Background" in Stuff, which sends the image you choose.</li></ul></p>
+<p>Some AI processing happens without a message from you: <ul><li>For signed-in users, ryOS may store long-term "memories" and daily notes derived from your interactions (via <code>/api/ai/extract-memories</code> and <code>/api/ai/process-daily-notes</code>) so the assistant can remember context across sessions. An AI provider produces them: past conversations and daily notes are sent to a model to extract them. This data is tied to your account and can be removed by deleting your account.</li></ul><ul><li>When a signed-in user who has memories opens Chats, ryOS sends those memories and recent daily notes to an AI provider (currently Google) to write a greeting. Signed-in messages to Ryo in Chats or the desktop assistant also include your memories, so Ryo can use them in the reply.</li><li>AI requests are processed by third-party model providers (see below). Do not share information through AI features that you would not want processed by those providers.</li></ul></p>
+<hr>
+<h2>Notifications on the iPhone app (ryOS Mobile)</h2>
+<p>ryOS is also available as a native iPhone app, <strong>ryOS Mobile</strong>. It is a shell around the same web desktop: everything inside the app is covered by the sections above, and the app adds no analytics, advertising, or tracking of its own.</p>
+<p>The one feature the app adds is chat notifications while the app is closed. When you sign in to ryOS inside the app and allow notifications, the app registers with the ryOS notification service (part of this service). Registration sends: <ul><li>your username and sign-in state,</li></ul><ul><li>the list of chat rooms you're in,</li><li>an Apple push token identifying your device for notifications,</li><li>your ryOS sign-in session (so the service can check your chat rooms on your behalf), and</li><li>the app version.</li></ul></p>
+<p>The service uses this for one purpose: checking your chat rooms for new messages and sending them to your device as push notifications. Message contents are read at the moment of checking and delivered as the notification text; no messages are stored. A small marker per device and room (the time of the last message seen) prevents duplicate notifications.</p>
+<p>You can stop notifications at any time by turning them off for ryOS in iOS Settings, or by signing out of ryOS in the app — signing out also deletes the device's registration. You can also ask us to remove a registration by emailing <strong>support@ryo.lu</strong>. Deleting the app removes all data it keeps on the device.</p>
+<hr>
+<h2>Third-party services and processors</h2>
+<p>Depending on which features you use and how the instance is configured, ryOS may send data to the following third-party services. They act as processors for the corresponding feature:</p>
+<table><thead><tr><th>Service</th><th>Used for</th></tr></thead><tbody><tr><td>OpenAI / Anthropic / Google AI</td><td>The AI features listed above: AI chat and the desktop assistant (including attached images and, for signed-in users, memories), @ryo replies in chat rooms, AI in applets and Books, applet and TV channel generation, Internet Explorer generation, memory extraction and greetings, transcription, translation, image background removal (Stuff)</td></tr><tr><td>ElevenLabs</td><td>Text-to-speech</td></tr><tr><td>YouTube</td><td>Video metadata and playback (iPod, Videos, TV)</td></tr><tr><td>Apple MapKit / MusicKit</td><td>Maps place search and Apple Music playback</td></tr><tr><td>Pusher</td><td>Real-time chat rooms and presence</td></tr><tr><td>Apple Push Notification service (APNs)</td><td>Delivering chat notifications to the ryOS Mobile app</td></tr><tr><td>Telegram</td><td>Optional account linking</td></tr><tr><td>IP geolocation provider (e.g. <code>ipwho.is</code>)</td><td>Coarse country lookup for analytics</td></tr><tr><td>Google Fonts</td><td>Loading fonts</td></tr></tbody></table>
+<p>These services are contacted only when you use the relevant feature or when an operator has configured it. Each provider processes data under its own privacy policy.</p>
+<hr>
+<h2>Camera and microphone</h2>
+<p>The Photo Booth app uses your device camera, and some apps use your microphone (e.g. audio transcription). Photo Booth captures are processed and stored <strong>locally</strong> in your browser. Audio you choose to transcribe is sent to the transcription provider to produce text.</p>
+<hr>
+<h2>Legal bases for processing (GDPR)</h2>
+<p>Where GDPR applies, ryOS relies on the following legal bases: <ul><li><strong>Performance of a contract</strong> — providing the accounts, cloud sync, and features you request.</li></ul><ul><li><strong>Legitimate interests</strong> — keeping the service secure and reliable and improving it through privacy-conscious analytics, balanced against your rights.</li><li><strong>Consent</strong> — for optional features you actively choose to use (such as signing in, cloud sync, or AI features). You can withdraw consent by discontinuing the feature or deleting your account.</li></ul></p>
+<hr>
+<h2>Your rights</h2>
+<p>Subject to applicable law, you have the right to: <ul><li><strong>Access</strong> the personal data held about you.</li></ul><ul><li><strong>Export / portability</strong> — back up your local data at any time from <strong>Control Panels → backup</strong>.</li><li><strong>Rectification</strong> — correct inaccurate data.</li><li><strong>Erasure</strong> — delete your local data via <strong>Control Panels → reset</strong>, and delete server-side data by deleting your account.</li><li><strong>Restriction and objection</strong> — to certain processing, including analytics.</li><li><strong>Withdraw consent</strong> for optional, consent-based processing.</li></ul></p>
+<p>To exercise rights that cannot be handled directly in the app, contact <strong>support@ryo.lu</strong>.</p>
+<hr>
+<h2>International transfers</h2>
+<p>ryOS and its third-party processors may process data in countries outside your own, including the United States. Where required, transfers rely on appropriate safeguards such as the providers' standard contractual clauses.</p>
+<hr>
+<h2>Children</h2>
+<p>ryOS is not directed to children under the age required for valid consent in their jurisdiction (typically 13–16). We do not knowingly collect personal data from children below that age.</p>
+<hr>
+<h2>Data retention</h2>
+<ul><li><strong>Local data</strong> persists in your browser until you clear it or reset ryOS.</li></ul><ul><li><strong>Analytics metrics</strong> expire automatically on a rolling window (approximately 90 days).</li><li><strong>Account and synced data</strong> persist while your account exists and are removed when you delete your account.</li><li><strong>Notification registrations</strong> for the ryOS Mobile app are kept while notifications are on and deleted when you sign out in the app or ask us to.</li></ul>
+<hr>
+<h2>Self-hosting</h2>
+<p>ryOS is open source. If you run your own instance, you are the data controller for that deployment and are responsible for its configuration, the third-party keys you enable, and compliance with applicable law. The defaults above describe the behavior of the code, not any particular deployment.</p>
+<hr>
+<h2>Changes to this policy</h2>
+<p>We may update this policy as ryOS evolves. Material changes will be reflected here with an updated date at the top of the page.</p>
+      </article>
+      
+      <nav class="nav">
+        <a href="/docs/changelog">← Changelog</a>
+        <a href="/docs/subtitles-privacy">ryOS Subtitles Privacy Policy →</a>
+      </nav>
+      
+    </main>
+  </div>
+  
+  <script>
+    function toggleNavGroup(button) {
+      const group = button.closest('.nav-group');
+      const children = group.querySelector('.nav-children');
+      const svg = button.querySelector('svg');
+      const isExpanded = group.classList.contains('expanded');
+      
+      if (isExpanded) {
+        group.classList.remove('expanded');
+        children.style.display = 'none';
+        svg.style.transform = 'rotate(0deg)';
+        button.setAttribute('aria-expanded', 'false');
+      } else {
+        group.classList.add('expanded');
+        children.style.display = 'block';
+        svg.style.transform = 'rotate(90deg)';
+        button.setAttribute('aria-expanded', 'true');
+      }
+    }
+    
+    document.addEventListener('click', (e) => {
+      const sidebar = document.querySelector('.sidebar');
+      const menuBtn = document.querySelector('.menu-btn');
+      const clickedMenuBtn = menuBtn && menuBtn.contains(e.target);
+      if (sidebar.classList.contains('open') && !sidebar.contains(e.target) && !clickedMenuBtn) {
+        sidebar.classList.remove('open');
+      }
+    });
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    // Stash each diagram's source so we can re-render with a fresh palette when
+    // the color scheme is toggled live (mermaid bakes colors into the SVG).
+    var diagrams = Array.prototype.slice.call(document.querySelectorAll('pre.mermaid'));
+    diagrams.forEach(function (el) {
+      if (el.getAttribute('data-mermaid-src') === null) {
+        el.setAttribute('data-mermaid-src', el.textContent);
+      }
+    });
+    function themeVariables(dark) {
+      return dark
+        ? {
+            fontFamily: '"Geneva", system-ui, sans-serif',
+            fontSize: '10px',
+            primaryColor: '#2c2c30',
+            primaryBorderColor: 'rgba(255,255,255,0.22)',
+            primaryTextColor: '#ededf0',
+            lineColor: '#9a9aa2',
+            secondaryColor: '#27272b',
+            tertiaryColor: '#1e1e21'
+          }
+        : {
+            fontFamily: '"Geneva", system-ui, sans-serif',
+            fontSize: '10px',
+            primaryColor: '#f0f0f0',
+            primaryBorderColor: '#ccc',
+            primaryTextColor: '#000',
+            lineColor: '#666',
+            secondaryColor: '#f8f8f8',
+            tertiaryColor: '#fff'
+          };
+    }
+    async function renderMermaid() {
+      if (diagrams.length === 0) return;
+      var dark = !!window.__ryosDocsDark;
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: 'base',
+        securityLevel: 'loose',
+        themeVariables: themeVariables(dark),
+        flowchart: { curve: 'basis', padding: 8, nodeSpacing: 30, rankSpacing: 30 },
+        sequence: { actorFontSize: 10, messageFontSize: 10, noteFontSize: 10 }
+      });
+      diagrams.forEach(function (el) {
+        var src = el.getAttribute('data-mermaid-src');
+        if (src !== null) {
+          el.removeAttribute('data-processed');
+          // Restore the raw diagram definition as text (not innerHTML): mermaid
+          // reads the source from textContent, and the definition contains
+          // characters like ">" / "-->" that must not be parsed as HTML.
+          el.textContent = src;
+        }
+      });
+      try {
+        await mermaid.run({ nodes: diagrams });
+      } catch (e) {
+        /* ignore mermaid parse/render errors */
+      }
+    }
+    window.__ryosDocsRenderMermaid = renderMermaid;
+    renderMermaid();
+  </script>
+</body>
+</html>

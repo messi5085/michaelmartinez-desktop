@@ -1,0 +1,242 @@
+/* Local addition (not upstream): Windows Task Manager. Tabs, buttons, group boxes and the
+   status bar take the Windows 7 control styles where that theme is active. The rules here
+   lay the window out and draw the list and the bars, and read sensibly on other themes. */
+.taskmgr {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 8px 8px 0;
+  background: #f0f0f0;
+  color: #1e1e1e;
+  font: 12px/1.35 "Segoe UI", "Segoe UI Variable", Tahoma, "Helvetica Neue", Arial, sans-serif;
+  user-select: none;
+}
+.taskmgr-tabs {
+  display: flex;
+  flex: none;
+  margin: 0 0 -1px;
+  padding: 0 0 0 3px;
+  list-style: none;
+}
+.taskmgr-panel {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  margin: 0;
+  padding: 10px;
+  background: #fff;
+  border: 1px solid #898c95;
+}
+
+/* List view. */
+.taskmgr-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: #fff;
+  border: 1px solid #828790;
+}
+.taskmgr-list table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: auto;
+}
+.taskmgr-list th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 3px 8px 4px;
+  background: linear-gradient(#fff, #fff 45%, #f1f2f4);
+  border-right: 1px solid #e0e3e8;
+  border-bottom: 1px solid #d5d5d5;
+  color: #4c607a;
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+}
+.taskmgr-list td {
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  border-width: 1px 0;
+  white-space: nowrap;
+}
+.taskmgr-list td:first-child {
+  border-left-width: 1px;
+  border-radius: 2px 0 0 2px;
+}
+.taskmgr-list td:last-child {
+  border-right-width: 1px;
+  border-radius: 0 2px 2px 0;
+  color: #5a5a5a;
+}
+.taskmgr-list tbody tr {
+  cursor: default;
+  outline: none;
+}
+.taskmgr-list tbody tr:hover td {
+  background: linear-gradient(#fafcfe, #ebf3fd);
+  border-color: #b8d6fb;
+}
+.taskmgr-list tbody tr.is-selected td,
+.taskmgr-list tbody tr:focus-visible td {
+  background: linear-gradient(#ebf4fe, #cfe4fe);
+  border-color: #84acdd;
+}
+.taskmgr-icon {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin: -2px 6px 0 0;
+  vertical-align: middle;
+}
+
+.taskmgr-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.taskmgr-role {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: #5a5a5a;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.taskmgr-actions button {
+  min-width: 78px;
+}
+
+/* Performance. Ranked bars in one hue on one baseline, the figure at each tip. */
+.taskmgr-performance fieldset {
+  flex: none;
+  min-width: 0;
+}
+.taskmgr-performance legend {
+  padding: 0 4px;
+  color: #1e3287;
+}
+.taskmgr-performance .taskmgr-figures {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.taskmgr-bars {
+  width: 100%;
+  border-collapse: collapse;
+}
+.taskmgr-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.taskmgr-bars th {
+  width: 1%;
+  padding: 4px 12px 4px 2px;
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+}
+.taskmgr-bars td {
+  padding: 4px 2px;
+}
+.taskmgr-bars tr {
+  outline: none;
+}
+.taskmgr-track {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  /* Room for the longest figure beside a full bar. */
+  padding-right: 44px;
+  border-left: 1px solid #c9ccd1;
+}
+.taskmgr-bar {
+  flex: none;
+  min-width: 2px;
+  height: 14px;
+  background: #008a17;
+  border-radius: 0 4px 4px 0;
+}
+.taskmgr-value {
+  flex: none;
+  margin-right: -44px;
+  font-variant-numeric: tabular-nums;
+}
+.taskmgr-bars tr.is-read .taskmgr-bar,
+.taskmgr-bars tr:focus-visible .taskmgr-bar {
+  background: #0aa51f;
+}
+.taskmgr-bars tr:focus-visible th {
+  text-decoration: underline dotted;
+}
+.taskmgr-readout {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  max-width: 240px;
+  padding: 4px 8px 5px;
+  background: linear-gradient(#fff, #e4e5f0);
+  border: 1px solid #767676;
+  border-radius: 3px;
+  box-shadow: 2px 2px 3px rgba(0, 0, 0, 0.25);
+  color: #4c4c4c;
+  pointer-events: none;
+}
+.taskmgr-readout strong {
+  color: #1e1e1e;
+  font-weight: 600;
+}
+
+.taskmgr .taskmgr-status {
+  display: flex;
+  flex: none;
+  margin: 6px -8px 0;
+  background: #f0f0f0;
+  border: 0;
+  border-top: 1px solid #d7d7d7;
+  box-shadow: none;
+}
+.taskmgr-status p {
+  margin: 0;
+  padding: 3px 8px;
+  border-right: 1px solid #cfcfcf;
+  white-space: nowrap;
+}
+.taskmgr-status p:last-child {
+  flex: 1;
+  overflow: hidden;
+  border-right: 0;
+  color: #5a5a5a;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 480px) {
+  .taskmgr-list th:nth-child(3),
+  .taskmgr-list td:nth-child(3) {
+    display: none;
+  }
+  .taskmgr-role,
+  .taskmgr-status p:last-child {
+    display: none;
+  }
+  .taskmgr-status p:nth-child(2) {
+    flex: 1;
+    border-right: 0;
+  }
+}

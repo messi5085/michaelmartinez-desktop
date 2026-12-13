@@ -1,0 +1,55 @@
+{
+  "boards": [
+    {
+      "id": "default",
+      "name": "Sounds",
+      "slots": [
+        {
+          "audioData": null,
+          "emoji": null,
+          "title": null
+        },
+        {
+          "audioData": null,
+          "emoji": null,
+          "title": null
+        },
+        {
+          "audioData": null,
+          "emoji": null,
+          "title": null
+        },
+        {
+          "audioData": null,
+          "emoji": null,
+          "title": null
+        },
+        {
+          "audioData": null,
+          "emoji": null,
+          "title": null
+        },
+        {
+          "audioData": null,
+          "emoji": null,
+          "title": null
+        },
+        {
+          "audioData": null,
+          "emoji": null,
+          "title": null
+        },
+        {
+          "audioData": null,
+          "emoji": null,
+          "title": null
+        },
+        {
+          "audioData": null,
+          "emoji": null,
+          "title": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,789 @@
+/*
+ * Windows 7 (Aero) shell chrome. Local addition, not upstream.
+ *
+ * Widget and window chrome is in public/css/win7-custom.css, loaded while the
+ * theme is active. This file holds the shell: taskbar, Start button, Start menu.
+ * Markup: components/layout/menu-bar/Windows7Taskbar.tsx and
+ * components/layout/Windows7StartMenu.tsx.
+ */
+
+/* ---- Taskbar ---- */
+
+:root[data-os-theme="win7"] .win7-taskbar {
+  position: fixed;
+  bottom: 0;
+  z-index: 50;
+  height: calc(40px + env(safe-area-inset-bottom, 0px));
+  font-family: var(--os-font-ui);
+  font-size: 12px;
+  color: #fff;
+  user-select: none;
+  background:
+    linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.45) 0,
+      rgba(255, 255, 255, 0.2) 1px,
+      rgba(255, 255, 255, 0.1) 48%,
+      rgba(255, 255, 255, 0) 52%,
+      rgba(255, 255, 255, 0.07) 100%
+    ),
+    linear-gradient(
+      to right,
+      rgba(70, 112, 172, 0.62),
+      rgba(30, 58, 102, 0.66) 50%,
+      rgba(70, 112, 172, 0.62)
+    );
+  -webkit-backdrop-filter: blur(8px) saturate(1.3);
+  backdrop-filter: blur(8px) saturate(1.3);
+  box-shadow: 0 -1px 0 rgba(0, 0, 0, 0.65);
+}
+
+:root[data-os-theme="win7"] .win7-taskbar-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: env(safe-area-inset-bottom, 0px);
+  height: 40px;
+  display: flex;
+  align-items: stretch;
+}
+
+/* The global Aero button skin does not apply to shell buttons. */
+:root[data-os-theme="win7"] .win7-taskbar button,
+:root[data-os-theme="win7"] .win7-taskbar button:not(:disabled):hover,
+:root[data-os-theme="win7"] .win7-taskbar button:not(:disabled):active {
+  margin: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font-size: 12px;
+  cursor: default;
+}
+
+/* ---- Start button ---- */
+
+:root[data-os-theme="win7"] .win7-start {
+  position: relative;
+  flex: none;
+  width: 56px;
+}
+
+:root[data-os-theme="win7"] .win7-taskbar .win7-start-button {
+  position: absolute;
+  left: 4px;
+  top: -4px;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  outline-offset: -3px;
+}
+
+:root[data-os-theme="win7"] .win7-start-button img {
+  display: block;
+  width: 48px;
+  height: 48px;
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.7));
+  transition: filter 0.2s;
+}
+
+:root[data-os-theme="win7"] .win7-start-button:hover img,
+:root[data-os-theme="win7"] .win7-start-button:focus-visible img,
+:root[data-os-theme="win7"] .win7-start-button.is-open img {
+  filter: brightness(1.22) drop-shadow(0 0 7px rgba(130, 210, 255, 0.95));
+}
+
+/* ---- Application buttons ---- */
+
+:root[data-os-theme="win7"] .win7-taskbar-items {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px;
+  overflow: hidden;
+}
+
+:root[data-os-theme="win7"] .win7-taskbar .win7-task {
+  position: relative;
+  flex: none;
+  width: 60px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+:root[data-os-theme="win7"] .win7-task-icon {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+:root[data-os-theme="win7"] .win7-taskbar .win7-task:hover {
+  border-color: rgba(255, 255, 255, 0.5);
+  background:
+    radial-gradient(ellipse at 50% 100%, rgba(150, 220, 255, 0.55), transparent 70%),
+    linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.08));
+}
+
+:root[data-os-theme="win7"] .win7-taskbar .win7-task.is-running {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: linear-gradient(
+    rgba(255, 255, 255, 0.3),
+    rgba(255, 255, 255, 0.12) 50%,
+    rgba(255, 255, 255, 0.03) 50%,
+    rgba(255, 255, 255, 0.14)
+  );
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+:root[data-os-theme="win7"] .win7-taskbar .win7-task.is-running:hover {
+  background:
+    radial-gradient(ellipse at 50% 100%, rgba(150, 220, 255, 0.6), transparent 70%),
+    linear-gradient(rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.14));
+}
+
+:root[data-os-theme="win7"] .win7-taskbar .win7-task.is-active {
+  border-color: rgba(255, 255, 255, 0.7);
+  background: linear-gradient(
+    rgba(255, 255, 255, 0.5),
+    rgba(255, 255, 255, 0.24) 50%,
+    rgba(255, 255, 255, 0.12) 50%,
+    rgba(255, 255, 255, 0.28)
+  );
+}
+
+:root[data-os-theme="win7"] .win7-taskbar .win7-task:focus-visible {
+  outline: 1px dotted #fff;
+  outline-offset: -3px;
+}
+
+/* Several windows: a second frame shows behind the button. */
+:root[data-os-theme="win7"] .win7-taskbar .win7-task.is-stacked {
+  margin-right: 4px;
+}
+:root[data-os-theme="win7"] .win7-taskbar .win7-task.is-stacked::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  right: -5px;
+  width: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-left: 0;
+  border-radius: 0 3px 3px 0;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: 1px 0 0 rgba(0, 0, 0, 0.4);
+}
+
+/* ---- Notification area ---- */
+
+:root[data-os-theme="win7"] .win7-tray {
+  flex: none;
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  padding-left: 6px;
+}
+
+:root[data-os-theme="win7"] .win7-taskbar .win7-tray-clock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 1px 0;
+  padding: 0 8px;
+  line-height: 15px;
+  white-space: nowrap;
+  text-shadow: 0 0 2px rgba(0, 0, 0, 0.6);
+}
+
+:root[data-os-theme="win7"] .win7-taskbar .win7-tray-clock:hover {
+  border-color: rgba(255, 255, 255, 0.35);
+  background: linear-gradient(rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.06));
+}
+
+:root[data-os-theme="win7"] .win7-taskbar .win7-show-desktop {
+  width: 15px;
+  margin-left: 6px;
+  border: 0;
+  border-left: 1px solid rgba(0, 0, 0, 0.6);
+  border-radius: 0;
+  background: linear-gradient(rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.05));
+  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.32);
+}
+
+:root[data-os-theme="win7"] .win7-taskbar .win7-show-desktop:hover {
+  background: linear-gradient(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.25));
+}
+
+/* ---- Start menu ---- */
+
+:root[data-os-theme="win7"] .win7-start-menu {
+  position: absolute;
+  left: 0;
+  bottom: 40px;
+  width: 410px;
+  max-width: 100vw;
+  height: min(540px, calc(100vh - 76px));
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  box-sizing: border-box;
+  border: 1px solid rgba(0, 0, 0, 0.65);
+  border-bottom: 0;
+  border-radius: 7px 7px 0 0;
+  background:
+    linear-gradient(to right, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.06) 60%),
+    rgba(44, 78, 130, 0.72);
+  -webkit-backdrop-filter: blur(10px) saturate(1.3);
+  backdrop-filter: blur(10px) saturate(1.3);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45), 0 0 14px rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font-size: 12px;
+  cursor: default;
+}
+
+:root[data-os-theme="win7"] .win7-start-menu button,
+:root[data-os-theme="win7"] .win7-start-menu button:not(:disabled):hover,
+:root[data-os-theme="win7"] .win7-start-menu button:not(:disabled):active {
+  box-sizing: border-box;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: default;
+}
+
+:root[data-os-theme="win7"] .win7-start-left {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(0, 0, 0, 0.55);
+  border-radius: 4px;
+  background: #fff;
+  color: #000;
+  overflow: hidden;
+}
+
+:root[data-os-theme="win7"] .win7-start-programs {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  overflow-y: auto;
+}
+
+:root[data-os-theme="win7"] .win7-start-menu .win7-start-program {
+  width: 100%;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px;
+}
+
+:root[data-os-theme="win7"] .win7-start-program img {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+:root[data-os-theme="win7"] .win7-start-program span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:root[data-os-theme="win7"] .win7-start-menu .win7-start-program:hover,
+:root[data-os-theme="win7"] .win7-start-menu .win7-start-program:focus-visible,
+:root[data-os-theme="win7"] .win7-start-menu .win7-start-all:hover,
+:root[data-os-theme="win7"] .win7-start-menu .win7-start-all:focus-visible {
+  border-color: #7da2ce;
+  background: linear-gradient(#dcebfd, #c2dcfd);
+  outline: none;
+}
+
+:root[data-os-theme="win7"] .win7-start-empty {
+  padding: 10px 8px;
+  color: #5a5a5a;
+}
+
+:root[data-os-theme="win7"] .win7-start-menu .win7-start-all {
+  flex: none;
+  height: 28px;
+  margin: 0 4px 4px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-top-color: transparent;
+}
+
+:root[data-os-theme="win7"] .win7-start-left > .win7-start-all {
+  box-shadow: 0 -5px 0 -4px #d6e5f5;
+}
+
+:root[data-os-theme="win7"] .win7-start-all-arrow {
+  font-size: 10px;
+  color: #3b6ea5;
+}
+
+:root[data-os-theme="win7"] .win7-start-search {
+  flex: none;
+  margin: 0;
+  padding: 8px 8px 9px;
+  border-top: 1px solid #ccd9ea;
+  background: linear-gradient(#f3f7fc, #dfe8f5);
+}
+
+:root[data-os-theme="win7"] .win7-start-search input {
+  width: 100%;
+  height: 24px;
+  box-sizing: border-box;
+  padding: 2px 6px;
+  border: 1px solid #abadb3;
+  border-radius: 2px;
+  background: #fff;
+  color: #000;
+  font-size: 12px;
+  box-shadow: none;
+}
+
+:root[data-os-theme="win7"] .win7-start-search input::placeholder {
+  color: #6d6d6d;
+  font-style: italic;
+}
+
+:root[data-os-theme="win7"] .win7-start-search input:focus {
+  border-color: #3d7bad;
+  outline: none;
+}
+
+:root[data-os-theme="win7"] .win7-start-right {
+  position: relative;
+  flex: 0 0 148px;
+  display: flex;
+  flex-direction: column;
+  padding-top: 34px;
+}
+
+/* The picture sits on the top edge of the menu, as on Windows 7. */
+:root[data-os-theme="win7"] .win7-start-user {
+  position: absolute;
+  top: -30px;
+  left: 50%;
+  width: 56px;
+  height: 56px;
+  margin-left: -28px;
+  padding: 4px;
+  box-sizing: border-box;
+  border: 1px solid rgba(0, 0, 0, 0.6);
+  border-radius: 4px;
+  background: linear-gradient(135deg, #ffffff, #c7d8ec);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8), 0 1px 6px rgba(0, 0, 0, 0.55);
+}
+
+:root[data-os-theme="win7"] .win7-start-user svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  box-sizing: border-box;
+}
+
+:root[data-os-theme="win7"] .win7-start-places {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+}
+
+:root[data-os-theme="win7"] .win7-start-menu .win7-start-places button {
+  width: 100%;
+  padding: 6px 8px;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:root[data-os-theme="win7"] .win7-start-menu .win7-start-places button:hover,
+:root[data-os-theme="win7"] .win7-start-menu .win7-start-places button:focus-visible {
+  border-color: rgba(255, 255, 255, 0.55);
+  background: linear-gradient(rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.1));
+  outline: none;
+}
+
+:root[data-os-theme="win7"] .win7-start-divider {
+  height: 0;
+  margin: 4px 6px;
+  border-top: 1px solid rgba(0, 0, 0, 0.4);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* The same rule between pinned and recent programs, on the white column. */
+:root[data-os-theme="win7"] .win7-start-programs .win7-start-divider {
+  margin: 3px 8px;
+  border-top-color: #d6e0ec;
+  box-shadow: none;
+}
+
+:root[data-os-theme="win7"] .win7-start-power {
+  flex: none;
+  padding: 8px 0 3px;
+}
+
+:root[data-os-theme="win7"] .win7-start-menu .win7-start-power button {
+  height: 24px;
+  padding: 0 12px;
+  border-color: rgba(0, 0, 0, 0.65);
+  background: linear-gradient(
+    rgba(255, 255, 255, 0.38),
+    rgba(255, 255, 255, 0.12) 50%,
+    rgba(0, 0, 0, 0.12) 50%,
+    rgba(255, 255, 255, 0.12)
+  );
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+}
+
+:root[data-os-theme="win7"] .win7-start-menu .win7-start-power button:hover,
+:root[data-os-theme="win7"] .win7-start-menu .win7-start-power button:focus-visible {
+  background: linear-gradient(
+    rgba(190, 230, 255, 0.6),
+    rgba(120, 190, 240, 0.35) 50%,
+    rgba(40, 110, 180, 0.35) 50%,
+    rgba(120, 200, 255, 0.4)
+  );
+  outline: none;
+}
+
+@media (max-width: 480px) {
+  :root[data-os-theme="win7"] .win7-start-menu {
+    width: 100vw;
+  }
+  :root[data-os-theme="win7"] .win7-start-right {
+    flex-basis: 118px;
+  }
+  :root[data-os-theme="win7"] .win7-taskbar .win7-task {
+    width: 46px;
+  }
+  :root[data-os-theme="win7"] .win7-taskbar .win7-tray-clock {
+    padding: 0 4px;
+  }
+}
+
+/* ---- Other shell parts ---- */
+
+/* While the Start menu is open the taskbar sits above the desktop assistant. */
+:root[data-os-theme="win7"] .win7-taskbar:has(.win7-start-menu) {
+  z-index: 6000;
+}
+
+/* Window content uses the system font, not the pixel fonts of the older themes. */
+:root[data-os-theme="win7"] .font-geneva-12:not(.ipod-force-font .font-geneva-12):not(
+    .karaoke-force-font .font-geneva-12
+  ):not(.videos-lcd .font-geneva-12):not(.videos-player-controls .font-geneva-12):not(
+    .synth-force-font .font-geneva-12
+  ):not(.videos-status .font-geneva-12):not(.tv-cc-force-font .font-geneva-12):not(
+    [data-assistant-overlay] .font-geneva-12
+  ) {
+  font-family: var(--os-font-ui) !important;
+  -webkit-font-smoothing: auto;
+}
+
+/* ---- Menus ---- */
+
+:root[data-os-theme="win7"] [data-radix-menu-content] {
+  padding: 2px !important;
+  border: 1px solid #979797 !important;
+  border-radius: 0 !important;
+  background: #f0f0f0 !important;
+  box-shadow: 3px 3px 5px rgba(0, 0, 0, 0.35) !important;
+  color: #000;
+  font-family: var(--os-font-ui);
+}
+
+:root[data-os-theme="win7"] [data-radix-menu-content] [role^="menuitem"] {
+  border: 1px solid transparent;
+  border-radius: 3px;
+}
+
+:root[data-os-theme="win7"] [data-radix-menu-content] [role^="menuitem"][data-highlighted],
+:root[data-os-theme="win7"] [data-radix-menu-content] [role^="menuitem"][data-state="open"] {
+  border-color: #aecff7;
+  background: linear-gradient(rgba(239, 243, 249, 0.95), #dcebfd) !important;
+  color: #000 !important;
+}
+
+:root[data-os-theme="win7"] [data-radix-menu-content] [role^="menuitem"][data-disabled] {
+  color: #838383 !important;
+}
+
+:root[data-os-theme="win7"] [data-radix-menu-content] [role="separator"] {
+  height: 0 !important;
+  margin: 3px 2px !important;
+  border: 0 !important;
+  border-top: 1px solid #e0e0e0 !important;
+  border-bottom: 1px solid #fff !important;
+  background: none !important;
+}
+
+/* Window menu bar: the open or hovered title gets the same pale blue tile. */
+:root[data-os-theme="win7"] .window [role="menubar"] > [role="menuitem"] {
+  border: 1px solid transparent;
+  border-radius: 3px;
+}
+
+:root[data-os-theme="win7"] .window [role="menubar"] > [role="menuitem"]:hover,
+:root[data-os-theme="win7"] .window [role="menubar"] > [role="menuitem"][data-state="open"] {
+  border-color: #aecff7;
+  background: linear-gradient(rgba(239, 243, 249, 0.95), #dcebfd) !important;
+  color: #000 !important;
+}
+
+/* ---- Explorer ---- */
+
+:root[data-os-theme="win7"] .win7-explorer-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 6px;
+  border-bottom: 1px solid #a3bde3;
+  background: linear-gradient(#fafcfd, #e6f0fa 50%, #dce6f4 50%, #dde9f7);
+}
+
+:root[data-os-theme="win7"] .win7-explorer-bar button {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  box-shadow: none;
+  font-size: 12px;
+  cursor: default;
+}
+
+/* Back and Forward: round blue buttons. */
+:root[data-os-theme="win7"] .win7-explorer-bar .win7-nav-button {
+  flex: none;
+  width: 25px;
+  height: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #14467f;
+  border-radius: 50%;
+  color: #fff;
+  background: radial-gradient(circle at 50% 100%, #6fd0ff, #1f74cf 55%, #1553a8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.6);
+}
+
+:root[data-os-theme="win7"] .win7-explorer-bar .win7-nav-button:not(:disabled):hover {
+  background: radial-gradient(circle at 50% 100%, #a5e6ff, #3a94ea 55%, #1d64c0);
+}
+
+:root[data-os-theme="win7"] .win7-explorer-bar .win7-nav-button:disabled {
+  border-color: #9aa7b8;
+  color: #f4f6f9;
+  background: linear-gradient(#dfe5ee, #b9c3d1);
+}
+
+:root[data-os-theme="win7"] .win7-explorer-bar .win7-up-button {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: none;
+  color: #1e395b;
+}
+
+:root[data-os-theme="win7"] .win7-explorer-bar .win7-up-button:not(:disabled):hover {
+  border-color: #3c7fb1;
+  background: linear-gradient(#eaf6fd 45%, #bee6fd 45%, #a7d9f5);
+}
+
+:root[data-os-theme="win7"] .win7-explorer-bar .win7-up-button:disabled {
+  color: #a9b4c2;
+}
+
+:root[data-os-theme="win7"] .win7-address {
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: stretch;
+  border: 1px solid #a7b4c6;
+  border-top-color: #8e9cb0;
+  border-radius: 2px;
+  background: #fff;
+  color: #000;
+  font-size: 12px;
+  overflow: hidden;
+  cursor: text;
+}
+
+:root[data-os-theme="win7"] input.win7-address-input {
+  padding: 0 6px;
+  box-shadow: none;
+}
+
+:root[data-os-theme="win7"] input.win7-address-input:focus {
+  border-color: #3d7bad;
+  outline: none;
+}
+
+:root[data-os-theme="win7"] .win7-crumb-group {
+  flex: none;
+  display: flex;
+  align-items: stretch;
+  cursor: default;
+}
+
+:root[data-os-theme="win7"] .win7-crumb-arrow {
+  display: flex;
+  align-items: center;
+  padding: 0 1px;
+  color: #5d6b7c;
+  font-size: 9px;
+}
+
+:root[data-os-theme="win7"] .win7-explorer-bar .win7-crumb {
+  padding: 0 5px;
+  border: 0;
+  border-left: 1px solid transparent;
+  border-right: 1px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: #000;
+  white-space: nowrap;
+}
+
+:root[data-os-theme="win7"] .win7-explorer-bar .win7-crumb:hover,
+:root[data-os-theme="win7"] .win7-explorer-bar .win7-crumb:focus-visible {
+  border-color: #3c7fb1;
+  background: linear-gradient(#eaf6fd 45%, #bee6fd 45%, #a7d9f5);
+  outline: none;
+}
+
+/* Selected icons: a pale blue tile around the whole item, as in Explorer. */
+:root[data-os-theme="win7"] [data-desktop-icon="true"] {
+  border: 1px solid transparent;
+  border-radius: 3px;
+}
+
+:root[data-os-theme="win7"] [data-desktop-icon="true"]:hover {
+  border-color: rgba(184, 214, 251, 0.9);
+  background: linear-gradient(rgba(250, 251, 253, 0.35), rgba(235, 243, 253, 0.35));
+}
+
+:root[data-os-theme="win7"] [data-desktop-icon="true"]:has(.file-icon-label[data-selected="true"]) {
+  border-color: #7da2ce;
+  background: linear-gradient(rgba(220, 235, 253, 0.6), rgba(193, 219, 252, 0.6));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+}
+
+:root[data-os-theme="win7"] [data-desktop-icon="true"] > div:first-child {
+  filter: none;
+}
+
+:root[data-os-theme="win7"] .file-icon-label[data-selected="true"] {
+  background: transparent;
+  color: #fff;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+:root[data-os-theme="win7"] .window .file-icon-label[data-selected="true"] {
+  color: #000;
+  text-shadow: none;
+}
+
+:root[data-os-theme="win7"] .window [data-desktop-icon="true"]:has(.file-icon-label[data-selected="true"]) {
+  background: linear-gradient(#dcebfd, #c1dbfc);
+}
+
+/* Dialogs written for XP and 98 name the pixel font in a class; use the system font. */
+:root[data-os-theme="win7"] [class*="Pixelated_MS_Sans_Serif"] {
+  font-family: var(--os-font-ui) !important;
+  -webkit-font-smoothing: auto;
+}
+
+/* Dialog windows: the title bar sits one level down from the frame. */
+:root[data-os-theme="win7"] .window.fixed .title-bar {
+  min-height: 28px;
+}
+
+/* Notifications: a plain Aero balloon. */
+:root[data-os-theme="win7"] [data-sonner-toast] {
+  background: linear-gradient(#ffffff, #e4eaf6) !important;
+  border: 1px solid #767676 !important;
+  border-radius: 4px !important;
+  box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.35) !important;
+  color: #1e395b !important;
+}
+:root[data-os-theme="win7"] [data-sonner-toast] [data-title],
+:root[data-os-theme="win7"] [data-sonner-toast] [data-description],
+:root[data-os-theme="win7"] [data-sonner-toast] [data-content] {
+  color: #1e395b !important;
+  font-family: var(--os-font-ui) !important;
+  font-size: 12px !important;
+}
+:root[data-os-theme="win7"] [data-sonner-toast] button {
+  font-family: var(--os-font-ui) !important;
+  font-size: 12px !important;
+  color: #000 !important;
+  padding: 3px 12px !important;
+  border: 1px solid #8e8f8f !important;
+  border-radius: 3px !important;
+  background: linear-gradient(#f2f2f2 45%, #ebebeb 45%, #cfcfcf) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8) !important;
+}
+:root[data-os-theme="win7"] [data-sonner-toast] button:hover {
+  border-color: #3c7fb1 !important;
+  background: linear-gradient(#eaf6fd 45%, #bee6fd 45%, #a7d9f5) !important;
+}
+
+:root[data-os-theme="win7"] .os-status-bar {
+  border-top: 1px solid #d6e5f5;
+}
+
+/* Toasts clear the 40px taskbar on phones. */
+@media (max-width: 767px) {
+  /* On a phone the open Start menu fills the width, so notifications wait behind it. */
+  :root[data-os-theme="win7"]:has(.win7-start-menu) [data-sonner-toaster][data-y-position="bottom"] {
+    visibility: hidden;
+  }
+  :root[data-os-theme="win7"] [data-sonner-toaster][data-y-position="bottom"] {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 56px) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-os-theme="win7"] .win7-start-button img,
+  :root[data-os-theme="win7"] .win7-taskbar .win7-task {
+    transition: none;
+  }
+}

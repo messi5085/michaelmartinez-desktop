@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <!-- Drawn for this project. A small monitor showing a usage graph. -->
+  <defs>
+    <linearGradient id="case" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4f6f8"/>
+      <stop offset="1" stop-color="#b9c2cc"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b1f12"/>
+      <stop offset="1" stop-color="#02070a"/>
+    </linearGradient>
+  </defs>
+  <path d="M19 37h10l2 5H17z" fill="#9aa5b1"/>
+  <rect x="12" y="41" width="24" height="3" rx="1.5" fill="#7d8894"/>
+  <rect x="3" y="5" width="42" height="33" rx="3" fill="url(#case)" stroke="#6b7682"/>
+  <rect x="6.5" y="8.5" width="35" height="26" fill="url(#screen)" stroke="#39424c"/>
+  <g stroke="#0f5a2a" stroke-width="1">
+    <path d="M7 15h34M7 21.5h34M7 28h34M15.5 9v25M24 9v25M32.5 9v25"/>
+  </g>
+  <path d="M7 30l5-3 4 2 5-9 4 5 5-11 4 7 7-6" fill="none" stroke="#36e05a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

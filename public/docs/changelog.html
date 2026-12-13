@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Changelog - ryOS Docs</title>
+  <link rel="icon" href="/icons/mac-192.png">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    // Resolve dark mode before paint to avoid a flash. Priority:
+    //   1. ryOS parent window color scheme (when embedded same-origin, e.g. the
+    //      Internet Explorer app) — follows the OS dark-mode toggle live.
+    //   2. The browser's prefers-color-scheme (standalone docs viewing).
+    (function () {
+      var root = document.documentElement;
+      function parentScheme() {
+        try {
+          if (window.parent && window.parent !== window) {
+            var pdoc = window.parent.document;
+            if (pdoc && pdoc.documentElement) {
+              return pdoc.documentElement.getAttribute("data-os-color-scheme");
+            }
+          }
+        } catch (e) {
+          // Cross-origin parent — not readable, fall back to media query.
+        }
+        return undefined;
+      }
+      function resolveDark() {
+        var scheme = parentScheme();
+        if (scheme === "dark") return true;
+        if (scheme === "light" || scheme === "") return false;
+        // A null attribute means the parent simply isn't in dark mode; when
+        // embedded that still implies light. Only fall back to the media query
+        // when standalone.
+        if (scheme === null && window.parent && window.parent !== window) {
+          try {
+            // Confirm the parent is actually readable (same-origin) before trusting null.
+            void window.parent.document.documentElement;
+            return false;
+          } catch (e) {
+            /* unreadable -> standalone-style fallback */
+          }
+        }
+        return !!(
+          window.matchMedia &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches
+        );
+      }
+      function apply() {
+        var dark = resolveDark();
+        root.setAttribute("data-color-scheme", dark ? "dark" : "light");
+        window.__ryosDocsDark = dark;
+        // Mermaid bakes its palette into the SVG at render time, so re-render
+        // any diagrams when the scheme changes after the initial paint.
+        if (typeof window.__ryosDocsRenderMermaid === "function") {
+          window.__ryosDocsRenderMermaid();
+        }
+      }
+      apply();
+      window.__ryosDocsApplyScheme = apply;
+      try {
+        if (window.matchMedia) {
+          window
+            .matchMedia("(prefers-color-scheme: dark)")
+            .addEventListener("change", apply);
+        }
+      } catch (e) {
+        /* ignore */
+      }
+      // Live-follow the ryOS dark-mode toggle when embedded same-origin.
+      try {
+        if (window.parent && window.parent !== window) {
+          var pdoc = window.parent.document;
+          if (pdoc && pdoc.documentElement && window.MutationObserver) {
+            new MutationObserver(apply).observe(pdoc.documentElement, {
+              attributes: true,
+              attributeFilter: ["data-os-color-scheme"],
+            });
+          }
+        }
+      } catch (e) {
+        /* cross-origin parent — nothing to observe */
+      }
+    })();
+  </script>
+  <style>
+    @font-face { font-family: "Geneva"; src: url("/fonts/geneva-12.woff2") format("woff2"); }
+    @font-face { font-family: "Monaco"; src: url("/fonts/monacottf.woff2") format("woff2"); }
+
+    /* Color tokens — light defaults. Dark overrides live below, keyed on the
+       resolved data-color-scheme attribute (set by the head script) with a
+       prefers-color-scheme fallback for standalone viewing. */
+    :root {
+      --doc-bg: #fff;
+      --doc-text: #000;
+      --doc-text-secondary: #333;
+      --doc-text-tertiary: #666;
+      --doc-text-faint: #999;
+      --doc-link: #00f;
+      --doc-border: #ccc;
+      --doc-border-light: #ddd;
+      --doc-surface: #f0f0f0;
+      --doc-surface-alt: #f8f8f8;
+      --doc-hover-bg: #f0f0f0;
+      --doc-accent-bg: #000;
+      --doc-accent-text: #fff;
+      --doc-mermaid-node: #f8f8f8;
+      --doc-mermaid-stroke: #ccc;
+      --doc-mermaid-edge-label: #fff;
+      color-scheme: light;
+    }
+    :root[data-color-scheme="dark"] {
+      --doc-bg: #1e1e21;
+      --doc-text: #ededf0;
+      --doc-text-secondary: #c4c4ca;
+      --doc-text-tertiary: #9a9aa2;
+      --doc-text-faint: #6e6e74;
+      --doc-link: #6ba3ff;
+      --doc-border: rgba(255, 255, 255, 0.16);
+      --doc-border-light: rgba(255, 255, 255, 0.12);
+      --doc-surface: #2c2c30;
+      --doc-surface-alt: #27272b;
+      --doc-hover-bg: rgba(255, 255, 255, 0.08);
+      --doc-accent-bg: #ededf0;
+      --doc-accent-text: #1e1e21;
+      --doc-mermaid-node: #2c2c30;
+      --doc-mermaid-stroke: rgba(255, 255, 255, 0.22);
+      --doc-mermaid-edge-label: #1e1e21;
+      color-scheme: dark;
+    }
+    /* Standalone fallback: honor the OS preference unless the page was explicitly
+       resolved to light (data-color-scheme="light" wins over this block). */
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-color-scheme="light"]) {
+        --doc-bg: #1e1e21;
+        --doc-text: #ededf0;
+        --doc-text-secondary: #c4c4ca;
+        --doc-text-tertiary: #9a9aa2;
+        --doc-text-faint: #6e6e74;
+        --doc-link: #6ba3ff;
+        --doc-border: rgba(255, 255, 255, 0.16);
+        --doc-border-light: rgba(255, 255, 255, 0.12);
+        --doc-surface: #2c2c30;
+        --doc-surface-alt: #27272b;
+        --doc-hover-bg: rgba(255, 255, 255, 0.08);
+        --doc-accent-bg: #ededf0;
+        --doc-accent-text: #1e1e21;
+        --doc-mermaid-node: #2c2c30;
+        --doc-mermaid-stroke: rgba(255, 255, 255, 0.22);
+        --doc-mermaid-edge-label: #1e1e21;
+        color-scheme: dark;
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Geneva", system-ui, sans-serif;
+      font-size: 12px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      background: var(--doc-bg);
+      color: var(--doc-text);
+    }
+    a { color: var(--doc-link); }
+    a:hover { text-decoration: none; }
+    code, pre { font-family: "Monaco", monospace; font-size: 11px; }
+    code { background: var(--doc-surface); padding: 1px 4px; }
+    pre { background: var(--doc-surface-alt); border: 1px solid var(--doc-border-light); padding: 12px; overflow-x: auto; margin: 12px 0; }
+    pre code { background: none; padding: 0; }
+    
+    /* Layout */
+    .header {
+      position: sticky; top: 0; z-index: 10;
+      background: var(--doc-bg); border-bottom: 1px solid var(--doc-border);
+      padding: 0 16px; height: 40px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .header-left { display: flex; align-items: center; gap: 8px; }
+    .header-left img { width: 20px; height: 20px; display: block; }
+    .header-left span { font-weight: bold; }
+    .header-right { display: flex; align-items: center; gap: 16px; }
+    .header-right a { text-decoration: none; color: var(--doc-text-secondary); }
+    .header-right a:hover { color: var(--doc-text); }
+    .header-right .github { display: flex; align-items: center; gap: 4px; }
+    .header-right .launch { background: var(--doc-accent-bg); color: var(--doc-accent-text); padding: 4px 12px; }
+    
+    .container { display: flex; max-width: 1100px; margin: 0 auto; }
+    
+    .sidebar {
+      width: 220px; flex-shrink: 0;
+      border-right: 1px solid var(--doc-border);
+      padding: 12px;
+      position: sticky; top: 40px;
+      height: calc(100vh - 40px);
+      overflow-y: auto;
+    }
+    .sidebar a {
+      display: block; padding: 4px 8px; margin: 2px 0;
+      text-decoration: none; color: var(--doc-text-secondary);
+      font-size: 11px;
+    }
+    .sidebar a:hover { background: var(--doc-hover-bg); }
+    .sidebar a.active { background: var(--doc-accent-bg); color: var(--doc-accent-text); }
+    
+    /* Tree hierarchy styles */
+    .nav-group { margin: 4px 0; }
+    .nav-spacer { width: 8px; flex-shrink: 0; } /* Same width as toggle arrow */
+    .nav-no-toggle { cursor: default; }
+    .nav-toggle {
+      display: flex; align-items: center; gap: 4px;
+      background: none; border: none; padding: 0; width: 100%;
+      cursor: pointer; text-align: left; font: inherit; color: inherit;
+    }
+    .nav-toggle:hover { background: var(--doc-hover-bg); }
+    .nav-toggle svg { flex-shrink: 0; opacity: 0.6; transition: transform 0.2s; }
+    .nav-toggle a { flex: 1; padding: 4px 8px; margin: 0; pointer-events: auto; font-size: 11px; }
+    .nav-children { margin-left: 12px; overflow: hidden; transition: height 0.2s ease-out; }
+    .nav-child { padding-left: 8px !important; font-size: 10px !important; color: var(--doc-text-tertiary) !important; }
+    .nav-child:hover { color: var(--doc-text) !important; }
+    .nav-child.active { color: var(--doc-accent-text) !important; }
+    
+    .content { flex: 1; padding: 24px 32px; min-width: 0; }
+    
+    /* Typography */
+    h1 { font-size: 18px; border-bottom: 1px solid var(--doc-border); padding-bottom: 8px; margin-bottom: 16px; }
+    hr { border: none; border-top: 1px solid var(--doc-border); margin: 16px 0; }
+    h2 { font-size: 14px; margin: 24px 0 12px; }
+    h3 { font-size: 12px; margin: 16px 0 8px; }
+    h4 { font-size: 11px; margin: 12px 0 6px; font-weight: bold; }
+    p { margin: 8px 0; }
+    ul, ol { margin: 8px 0 8px 20px; }
+    li { margin: 4px 0; }
+    
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 11px; }
+    th, td { border: 1px solid var(--doc-border); padding: 6px 8px; text-align: left; }
+    th { background: var(--doc-surface); font-weight: bold; }
+    
+    /* Mermaid diagrams */
+    pre.mermaid { background: none; border: none; padding: 0; text-align: center; margin: 16px 0; }
+    .mermaid svg { max-width: 100%; height: auto; font-family: "Geneva", system-ui, sans-serif !important; }
+    .mermaid .node rect, .mermaid .node circle, .mermaid .node polygon { fill: var(--doc-mermaid-node) !important; stroke: var(--doc-mermaid-stroke) !important; }
+    .mermaid .edgeLabel { background: var(--doc-mermaid-edge-label) !important; font-size: 10px !important; }
+    .mermaid .label { font-size: 10px !important; }
+    .mermaid .nodeLabel { font-size: 10px !important; }
+    .mermaid .cluster-label { font-size: 10px !important; }
+    .mermaid .messageText { font-size: 10px !important; }
+    .mermaid .actor { font-size: 10px !important; }
+    .mermaid .labelText { font-size: 10px !important; }
+    
+    /* Collapsible details */
+    details { margin: 8px 0; }
+    details summary { 
+      cursor: pointer; 
+      color: var(--doc-text-tertiary); 
+      font-size: 11px;
+      padding: 4px 0;
+      user-select: none;
+    }
+    details summary:hover { color: var(--doc-text); }
+    details[open] summary { margin-bottom: 8px; }
+    details ul { margin-top: 0; }
+    
+    /* Navigation */
+    .nav { display: flex; justify-content: space-between; margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--doc-border); }
+    .nav a { text-decoration: none; color: var(--doc-text-secondary); }
+    .nav a:hover { color: var(--doc-text); }
+    
+    /* Mobile menu button */
+    .menu-btn { 
+      display: none; 
+      background: transparent; 
+      border: 0; 
+      padding: 4px; 
+      cursor: pointer; 
+      line-height: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      margin: 0;
+      color: inherit;
+    }
+    .menu-btn svg { display: block; width: 18px; height: 18px; pointer-events: none; }
+    @media screen and (max-width: 768px) {
+      .menu-btn { 
+        display: -webkit-flex !important;
+        display: flex !important; 
+        -webkit-align-items: center;
+        align-items: center; 
+        -webkit-justify-content: center;
+        justify-content: center;
+      }
+      .header-left img { display: none !important; }
+      .sidebar { 
+        position: fixed; left: -240px; top: 40px; 
+        width: 240px; height: calc(100vh - 40px);
+        background: var(--doc-bg); z-index: 20;
+        transition: left 0.2s;
+      }
+      .sidebar.open { left: 0; box-shadow: 2px 0 8px rgba(0,0,0,0.1); }
+      .content { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-left">
+      <button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+      <a href="/" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit">
+        <img src="/icons/mac-192.png" alt="ryOS" width="20" height="20">
+        <span>ryOS</span>
+      </a>
+      <span style="color:var(--doc-text-faint)">/</span>
+      <span style="color:var(--doc-text-tertiary)">Docs</span>
+    </div>
+    <div class="header-right">
+      <a href="https://github.com/ryokun6/ryos" target="_blank" class="github">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+      <a href="/" class="launch">Launch</a>
+    </div>
+  </header>
+  
+  <div class="container">
+    <nav class="sidebar">
+      <div class="nav-group ">
+  <button class="nav-toggle" onclick="toggleNavGroup(this)" aria-expanded="false">
+    <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor" style="transition: transform 0.2s; transform: rotate(0deg);">
+      <path d="M2 0v8l4-4z"/>
+    </svg>
+    <a href="/docs/overview" class="">1. Overview</a>
+  </button>
+  <div class="nav-children" style="display: none;">
+    <a href="/docs/architecture" class="nav-child ">1.1 Architecture & Build</a>
+    <a href="/docs/api-architecture" class="nav-child ">1.2 API Architecture</a>
+    <a href="/docs/self-hosting-vps" class="nav-child ">1.3 Self-hosting ryOS on a VPS or Coolify</a>
+  </div>
+</div>
+<div class="nav-group ">
+  <button class="nav-toggle" onclick="toggleNavGroup(this)" aria-expanded="false">
+    <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor" style="transition: transform 0.2s; transform: rotate(0deg);">
+      <path d="M2 0v8l4-4z"/>
+    </svg>
+    <a href="/docs/apps" class="">2. Apps</a>
+  </button>
+  <div class="nav-children" style="display: none;">
+    <a href="/docs/chats" class="nav-child ">2.1 Chats</a>
+    <a href="/docs/internet-explorer" class="nav-child ">2.2 Internet Explorer</a>
+    <a href="/docs/ipod" class="nav-child ">2.3 iPod</a>
+    <a href="/docs/karaoke" class="nav-child ">2.4 Karaoke</a>
+    <a href="/docs/textedit" class="nav-child ">2.5 TextEdit</a>
+    <a href="/docs/finder" class="nav-child ">2.6 Finder</a>
+    <a href="/docs/paint" class="nav-child ">2.7 Paint</a>
+    <a href="/docs/photo-booth" class="nav-child ">2.8 Photo Booth</a>
+    <a href="/docs/terminal" class="nav-child ">2.9 Terminal</a>
+    <a href="/docs/control-panels" class="nav-child ">2.10 Control Panels</a>
+    <a href="/docs/soundboard" class="nav-child ">2.11 Soundboard</a>
+    <a href="/docs/synth" class="nav-child ">2.12 Synth</a>
+    <a href="/docs/videos" class="nav-child ">2.13 Videos</a>
+    <a href="/docs/minesweeper" class="nav-child ">2.14 Minesweeper</a>
+    <a href="/docs/virtual-pc" class="nav-child ">2.15 Virtual PC</a>
+    <a href="/docs/admin" class="nav-child ">2.16 Admin</a>
+    <a href="/docs/applet-store" class="nav-child ">2.17 Applet Store</a>
+    <a href="/docs/stickies" class="nav-child ">2.18 Stickies</a>
+    <a href="/docs/infinite-mac" class="nav-child ">2.19 Infinite Mac</a>
+    <a href="/docs/winamp" class="nav-child ">2.20 Winamp</a>
+    <a href="/docs/calendar" class="nav-child ">2.21 Calendar</a>
+    <a href="/docs/dashboard" class="nav-child ">2.22 Dashboard</a>
+    <a href="/docs/contacts" class="nav-child ">2.23 Contacts</a>
+    <a href="/docs/books" class="nav-child ">2.24 Books</a>
+    <a href="/docs/tv" class="nav-child ">2.25 TV</a>
+    <a href="/docs/maps" class="nav-child ">2.26 Maps</a>
+    <a href="/docs/calculator" class="nav-child ">2.27 Calculator</a>
+    <a href="/docs/preview" class="nav-child ">2.28 Preview</a>
+    <a href="/docs/stuff" class="nav-child ">2.29 Stuff</a>
+    <a href="/docs/dictionary" class="nav-child ">2.30 Dictionary</a>
+    <a href="/docs/fitness" class="nav-child ">2.31 Fitness</a>
+  </div>
+</div>
+<div class="nav-group ">
+  <button class="nav-toggle" onclick="toggleNavGroup(this)" aria-expanded="false">
+    <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor" style="transition: transform 0.2s; transform: rotate(0deg);">
+      <path d="M2 0v8l4-4z"/>
+    </svg>
+    <a href="/docs/application-framework" class="">3. Application Framework</a>
+  </button>
+  <div class="nav-children" style="display: none;">
+    <a href="/docs/window-management" class="nav-child ">3.1 Window Management</a>
+    <a href="/docs/state-management" class="nav-child ">3.2 State Management</a>
+    <a href="/docs/theme-system" class="nav-child ">3.3 Theme System</a>
+    <a href="/docs/theme-architecture" class="nav-child ">3.3.1 Theme architecture (implementation)</a>
+    <a href="/docs/hooks-architecture" class="nav-child ">3.4 Hooks Architecture</a>
+    <a href="/docs/component-architecture" class="nav-child ">3.5 Component Architecture</a>
+  </div>
+</div>
+<div class="nav-group">
+  <div class="nav-toggle nav-no-toggle">
+    <span class="nav-spacer"></span>
+    <a href="/docs/ai-system" class="">4. AI System</a>
+  </div>
+</div>
+<div class="nav-group">
+  <div class="nav-toggle nav-no-toggle">
+    <span class="nav-spacer"></span>
+    <a href="/docs/file-system" class="">5. File System</a>
+  </div>
+</div>
+<div class="nav-group">
+  <div class="nav-toggle nav-no-toggle">
+    <span class="nav-spacer"></span>
+    <a href="/docs/audio-system" class="">6. Audio System</a>
+  </div>
+</div>
+<div class="nav-group ">
+  <button class="nav-toggle" onclick="toggleNavGroup(this)" aria-expanded="false">
+    <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor" style="transition: transform 0.2s; transform: rotate(0deg);">
+      <path d="M2 0v8l4-4z"/>
+    </svg>
+    <a href="/docs/ui-components" class="">7. UI Components and Shared Systems</a>
+  </button>
+  <div class="nav-children" style="display: none;">
+    <a href="/docs/component-library" class="nav-child ">7.1 Components</a>
+    <a href="/docs/i18n" class="nav-child ">7.2 i18n & Hooks</a>
+    <a href="/docs/icon-resources" class="nav-child ">7.3 Icon Resources</a>
+  </div>
+</div>
+<div class="nav-group ">
+  <button class="nav-toggle" onclick="toggleNavGroup(this)" aria-expanded="false">
+    <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor" style="transition: transform 0.2s; transform: rotate(0deg);">
+      <path d="M2 0v8l4-4z"/>
+    </svg>
+    <a href="/docs/api-reference" class="">8. API Reference</a>
+  </button>
+  <div class="nav-children" style="display: none;">
+    <a href="/docs/chat-api" class="nav-child ">8.1 Chat API</a>
+    <a href="/docs/song-api" class="nav-child ">8.2 Song API</a>
+    <a href="/docs/media-api" class="nav-child ">8.3 Media API</a>
+    <a href="/docs/auth-api" class="nav-child ">8.4 Auth API</a>
+    <a href="/docs/rooms-api" class="nav-child ">8.5 Rooms API</a>
+    <a href="/docs/messages-api" class="nav-child ">8.6 Messages API</a>
+    <a href="/docs/presence-api" class="nav-child ">8.7 Presence API</a>
+    <a href="/docs/ai-generation-apis" class="nav-child ">8.8 AI Endpoints</a>
+    <a href="/docs/utility-apis" class="nav-child ">8.9 Utility APIs</a>
+    <a href="/docs/api-design-guide" class="nav-child ">8.10 ryOS API Design Guide</a>
+    <a href="/docs/kosync-api" class="nav-child ">8.11 KOReader Progress Sync (kosync)</a>
+    <a href="/docs/opds-api" class="nav-child ">8.12 Books OPDS Catalog</a>
+  </div>
+</div>
+<div class="nav-group">
+  <div class="nav-toggle nav-no-toggle">
+    <span class="nav-spacer"></span>
+    <a href="/docs/changelog" class="active">9. Changelog</a>
+  </div>
+</div>
+<div class="nav-group ">
+  <button class="nav-toggle" onclick="toggleNavGroup(this)" aria-expanded="false">
+    <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor" style="transition: transform 0.2s; transform: rotate(0deg);">
+      <path d="M2 0v8l4-4z"/>
+    </svg>
+    <a href="/docs/privacy" class="">10. Privacy Policy</a>
+  </button>
+  <div class="nav-children" style="display: none;">
+    <a href="/docs/subtitles-privacy" class="nav-child ">10.1 ryOS Subtitles Privacy Policy</a>
+  </div>
+</div>
+<div class="nav-group">
+  <div class="nav-toggle nav-no-toggle">
+    <span class="nav-spacer"></span>
+    <a href="/docs/terms" class="">11. Terms of Service</a>
+  </div>
+</div>
+<div class="nav-group">
+  <div class="nav-toggle nav-no-toggle">
+    <span class="nav-spacer"></span>
+    <a href="/docs/support" class="">12. Support</a>
+  </div>
+</div>
+    </nav>
+    
+    <main class="content">
+      <article>
+        <h1>Changelog</h1>
+<p>The biggest ryOS updates, organized by month. Each release highlights about five features so the important work is easy to scan.</p>
+<p>Open <strong>More from this month</strong> for fixes, polish, infrastructure, and smaller updates.</p>
+<style>
+.changelog-month-note { color: var(--doc-text-tertiary); margin: -6px 0 14px; }
+.changelog-feature-grid { display: flex; flex-direction: column; gap: 18px; margin: 12px 0 20px; }
+.changelog-feature { overflow: hidden; border: 1px solid var(--doc-border); border-radius: 12px; background: var(--doc-surface-alt); }
+.changelog-feature img { display: block; width: 100%; height: auto; object-fit: contain; border-bottom: 1px solid var(--doc-border); background: var(--doc-surface); }
+.changelog-feature-copy { padding: 14px 16px 16px; }
+.changelog-feature h3 { font-size: 14px; margin: 0 0 6px; }
+.changelog-feature p { color: var(--doc-text-secondary); font-size: 12px; margin: 0; }
+@media screen and (max-width: 768px) { .changelog-feature-grid { gap: 14px; } .changelog-feature-copy { padding: 12px 14px 14px; } }
+</style>
+<hr>
+<h2>October 2026</h2>
+<div class="changelog-feature-grid">
+<article class="changelog-feature"><img src="/docs-assets/changelog/2026-10-02-dictionary-16x9.webp" alt="Dictionary in the October 2026 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Dictionary</h3><p>Stroke-order cards for 豆腐 show each character's own reading and meaning.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2026-10-01-fitness-16x9.webp" alt="Fitness in the October 2026 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Fitness</h3><p>Estimate a shared meal, then split your portion beside the meal type.</p></div></article>
+</div>
+<details>
+<summary>More from this month (22)</summary>
+<ul><li><strong>Dictionary</strong>: look up English, Chinese, Japanese, and Korean with readings, handwriting, speech, favorites, and spaced-repetition flashcards.</li></ul><ul><li>Read English from local WordNet 3.1, including irregular forms, and keep a finished lookup in Redis for 30 days.</li><li>Return Chinese, Japanese, and Korean from local CC-CEDICT, JMdict, and kengdic immediately. Wiktionary examples merge in on a follow-up request.</li><li>Show a card for each Chinese character with a Hanzi Writer stroke-order animation, that character's own reading, and a short CC-CEDICT meaning. Glyphs come from the headword, so 豆 in 豆腐 stays 豆.</li><li>Give each character its own meaning. A neutral tone in the word uses the character's dictionary tone, so 腐 in 豆腐 is fǔ, decay.</li><li>Look up one character by tapping its hanzi or kanji card. Tap the stroke box to replay the animation.</li><li>Keep the iOS handwriting pad from opening the text-selection callout and magnifier while drawing.</li><li>Stream AI usage notes as tokens arrive, and stream a definition the same way when the dictionaries have no entry.</li><li>Merge duplicate headwords into one entry, including Korean rows that Wiktionary used to repeat. Chinese rows with different traditional forms stay separate (干 and 乾).</li><li>Store dictionary lookups under cache v6 so an older payload is not reused.</li><li>Keep Dictionary open when a character card unmounts before its stroke data has loaded.</li><li>Download WordNet from the NLTK zip, retry each dataset, and fall back to Princeton's archive.</li><li>Load prebuilt dictionary index snapshots from the Docker image at boot.</li><li><strong>Fitness</strong>: browse 876 exercises, log sets, plan a weekly schedule, record body stats, and estimate a meal from a photo.</li><li>Localize exercise names and instructions. A non-English exercise view shows the translated name with the English name underneath.</li><li>Split a shared meal with ÷2, ÷3, ÷4, or a custom count next to the meal type, and log only your share.</li><li>Open workout, body, food, schedule, and exercise details in a side sheet.</li><li>On iOS, the food photo button opens the system sheet (Photo Library, Take Photo, Choose File). Desktop keeps the file picker.</li><li>Polish Fitness charts and the food estimate: drop the weekly-goal trophy and the confidence pill, and show loading inside the estimate button.</li><li><strong>Karaoke / iPod</strong>: use the Redis song library title, artist, and cover for share pages and chat link previews, and fall back to YouTube when that song is missing.</li><li>Decode HTML entities in lyrics, translations, furigana, and KuGou titles on read, leaving the stored LRC/KRC payload unchanged.</li><li>Localize the Stuff app name in the dock, menus, Finder, window title, Spotlight, and About.</li></ul>
+</details>
+<h2>September 2026</h2>
+<div class="changelog-feature-grid">
+<article class="changelog-feature"><img src="/docs-assets/changelog/2026-09-05-ryo-pvc-speech-16x9.webp" alt="Ryo PVC speech in the September 2026 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Ryo PVC speech</h3><p>Chats defaults to ElevenLabs Ryo PVC with Instant v4, and Ryo voices stay in Ryo chat.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2026-09-04-youbike-navigation-16x9.webp" alt="YouBike navigation in the September 2026 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>YouBike navigation</h3><p>Start and Stop spoken turn-by-turn guidance on in-map YouBike trips.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2026-09-03-youbike-overlay-16x9.webp" alt="YouBike overlay in the September 2026 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>YouBike overlay</h3><p>Live YouBike 2.0 stations cover Taiwan, including Taichung and other cities beyond Taipei.</p></div></article>
+</div>
+<details>
+<summary>More from this month (22)</summary>
+<ul><li><strong>Ryo PVC speech</strong>: default signed-in Ryo chat TTS to ElevenLabs Ryo PVC, add Instant v4, and play PVC a bit quieter so it does not clip.</li></ul><ul><li>Restrict Ryo ElevenLabs voices to Ryo chat so Maps, Books, and other speak features use browser speech.</li><li><strong>YouBike navigation</strong>: Start / Stop Navigation on in-map trips with spoken turn prompts.</li><li><strong>YouBike overlay</strong>: load the national YouBike 2.0 dump so stations appear in Taichung and other Taiwan cities, not only Taipei.</li><li>Keep Locate Me on as a continuous GPS watch; the first fix zooms to neighborhood scale, later ticks only recenter, and turning it off leaves zoom unchanged.</li><li>Zoom Home to neighborhood scale; GeoIP and the Taipei fallback stay city-wide.</li><li>Polish directions UI with a car icon, Title Case categories and step labels, and clearer YouBike arrival copy.</li><li>Swap Home / Work Set and Unset in the place-card More menu, and allow clearing those slots.</li><li>Add Chinese Zhuyin (Bopomofo) lyrics pronunciation after Pinyin in iPod and Karaoke.</li><li>Show the upcoming lyric after inter-line delay dots instead of leaving the finished line on screen.</li><li>Fix lyric ghosting when delay dots end, and fix Karaoke play/pause after returning from Cover Flow.</li><li>Hide copyright-disclaimer and standalone <code>詞：</code> / <code>词：</code> lyricist-credit lines from karaoke lyrics.</li><li>Keep iOS song add working; the auto-play restriction applies to playback only.</li><li>Recover TextEdit documents and binary files from content-addressed cloud blobs when local IndexedDB content was evicted.</li><li>Save files atomically, resume interrupted cloud uploads, and keep other sync work moving when one large upload fails.</li><li>Improve Books cloud-sync safety on first sync and when local EPUB blobs are missing.</li><li>Upgrade the AI SDK, keep gpt-6 as the default model, and reserve opus-5.5 for Ryo debug.</li><li>Update Ryo's chat persona for Taipei after leaving Cursor.</li><li>Fix the blank ryo.lu page in Internet Explorer.</li><li>Fix Aqua Dark Calculator convert-divider and unit-select gloss.</li><li>Refresh local build stamps and record the Electron git-dependency integrity hash.</li><li>Localize Stuff print labels, catalog sources, and the default share title.</li></ul>
+</details>
+<h2>August 2026</h2>
+<div class="changelog-feature-grid">
+<article class="changelog-feature"><img src="/docs-assets/changelog/2026-08-05-stuff-16x9.webp" alt="Stuff inventory in the August 2026 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Stuff</h3><p>A wooden inventory shelf catalogs belongings with cutouts, locations, barcodes, and print labels.</p></div></article>
+</div>
+<details>
+<summary>More from this month (16)</summary>
+<ul><li><strong>Stuff</strong>: add an inventory app with a wooden shelf, barcode scan, product lookup, public shares, and shelf import/export.</li></ul><ul><li>Add CD jewel-case covers, iTunes album lookup, and always-on default tags.</li><li>Add cutout covers with background removal and sold / for-sale / reserved nameplates.</li><li>Add item Locations and a multi-select Tags combobox; show Free for a zero price.</li><li>Add a Print menu for item and tag labels, plus Clear Shelf with confirmation.</li><li>Prevent duplicate tags and items when importing a shelf JSON.</li><li>Improve cover upload, paste, drop, and large-image compression.</li><li>Add wood and glass AppDrawer materials and use a Calendar-style wood drawer in Stuff.</li><li>Print ryOS IDs on Stuff labels so scans open items or filter by tag.</li><li>Polish Stuff shelf layout, scanner UX, hover cutouts, and localized defaults.</li><li>Fill the Stuff window width and fix the drawer ghost overlay.</li><li>Fix Stuff shared-link long-title overflow.</li><li>Re-fetch cover art and color on Karaoke/iPod clear-cache and lyrics search.</li><li>Fix dropdown radio-menu font size when Karaoke force-font is active.</li><li>Silence ZXing MultiFormatReader warning spam in the Stuff scanner.</li><li>Raise the PWA precache budget and pin happy-dom for speech/IndexedDB unit suites.</li></ul>
+</details>
+<h2>July 2026</h2>
+<div class="changelog-feature-grid">
+<article class="changelog-feature"><img src="/docs-assets/changelog/2026-07-08-ie-reader-mode-16x9.webp" alt="Internet Explorer Reader Mode in the July 2026 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Internet Explorer Reader Mode</h3><p>Heavy modern pages open as a clean article view so the desktop stays responsive.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2026-07-07-weather-location-16x9.webp" alt="Weather and location tools in the July 2026 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Weather &amp; location tools</h3><p>Ryo fetches live forecasts and asks for precise location with an in-chat Allow / Don't Allow card.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2026-07-07-save-anywhere-16x9.webp" alt="Save anywhere VFS in the July 2026 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Save anywhere</h3><p>Create root folders in Finder and save documents to any writable path across apps.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2026-07-06-desktop-assistant-16x9.webp" alt="Desktop Assistant in the July 2026 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Desktop Assistant</h3><p>Clippy, Rover, and friends float on the desktop with AI chat, speech, and custom behaviors.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2026-07-01-books-library-16x9.webp" alt="Books library in the July 2026 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Books library</h3><p>A wooden EPUB shelf keeps imports, reading progress, and Meditations together.</p></div></article>
+</div>
+<details>
+<summary>More from this month (30)</summary>
+<ul><li><strong>Internet Explorer Reader Mode</strong>: oversized modern pages (about 1 MB+) open as a lite article view with Open original, so heavy sites no longer freeze the shared desktop tab.</li></ul><ul><li>Add <strong>runJs</strong> chat tool: a QuickJS WASM sandbox runs pure ES2023 on the server and returns console output plus the completion value.</li><li>Add <strong>getWeather</strong> and <strong>getPreciseLocation</strong> AI tools with Open-Meteo forecasts and an approval-gated location permission card in web chat.</li><li>Allow user-created root folders and save-anywhere VFS: Finder can create folders at <code>/</code>, and Save dialogs list every writable directory.</li><li>Fix AI analytics over-counting and a per-render conversation re-fetch loop in Chats.</li><li>Remove Vercel-specific deployment code; production is Coolify-only with S3 storage and a standalone Bun server.</li><li>Replace the Chats mobile room sheet with a dropdown menu switcher.<ul><li><strong>Server-owned AI conversations</strong>: Ryo chat history lives on the server with delta reads and a single write path, streams updates to other signed-in devices in realtime, and delivers the proactive greeting as a server-owned message.</li></ul></li><li>Assistant polish: window-aware bubble placement with 4-side popping that never clips off-screen, per-character accent-colored speech bubbles, shimmer thinking states, compact map/HTML/Cursor tool embeds, browser text-to-speech with character voice defaults, and character names localized across all 11 locales.</li><li>Add a Behavior tab to Assistant settings with customizable behaviors and more response-style presets (detailed, friendly, professional, playful); sync assistant settings via cloud sync.</li><li>Improve the AI tool system with an expanded settings tool, tool-call repair, per-tool rate limits, and strict payload guardrails against junk settings updates.</li><li>Make the AI wallpaper tool predictable with exact names, shuffle categories, and dynamic wallpaper support.</li><li>Move client persistence and Sync v2 state to IndexedDB and prune stale markers.</li><li>Add an IndexedDB viewer tab to the debug panel and entry/exit animations for the debug console overlay.</li><li>Show the filename while fetching files in the cloud sync indicator; fix a crash when persisted deletion-marker buckets are missing.</li><li>Fix chat clear failing after account changes; show a sign-in button when the assistant bubble is rate limited.</li><li>Replace the docs home diagram with latest changelog cards and retake historical changelog screenshots.</li><li>Clean up legacy code: drop AI SDK v4 aliases, remove dead exports and duplicate debug loggers, and unify duration formatting and log summarizer helpers.</li><li>Cut boot-critical JavaScript by about 44% through code splitting and startup work.</li><li>Add offline empty states for network-dependent apps and explicit standalone-server cache headers.</li><li>Restore Preview windows with their last document paths so reopened sessions load documents without persisting file contents.</li><li>Improve locale-aware CJK reading and lyrics fonts; bold pronunciation ruby (furigana/pinyin/romaji) at 700 weight in rounded lyrics fonts.</li><li>Match Aqua slider fills to tab bar shine; quiet Aqua slider track lighting with neutral rgba recess; match Aqua Glass pane radius on no-titlebar windows.</li><li>Blend book images into the reading background (multiply on light themes, dim on dark).</li><li>Books: in-page edge-tap page turns with hover chevrons over gutters (20% edge zones); render font chips in their typefaces; proportional fallback-cover typography and smoother close zoom.</li><li>Enlarge mobile Books customize panel controls to 44px rows; fix Books menus on narrow screens.</li><li>Fix Books read-aloud/Safari styling, font switching, line spacing, vertical layout glitches, and highlight flicker.</li><li>Polish Books customization panel, speech bar, and toolbar layout.</li><li>Use macOS 26 for the Apple terminology glossary.</li><li>Use Mac OS X 10.4 Tiger Widget Bar icons in Dashboard's add-widget strip and menu.</li><li>Enlarge Dashboard Widget Bar icons and tray height, then tighten tray padding.</li><li>Recover missing book blobs from cloud and stop false book-blob tombstones.</li></ul>
+</details>
+<h2>June 2026</h2>
+<div class="changelog-feature-grid">
+<article class="changelog-feature"><img src="/docs-assets/changelog/2026-07-05-aqua-appearance-16x9.webp" alt="Aqua Glass in the June 2026 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Aqua Glass</h3><p>The new macOS material brings translucent chrome and wallpaper-aware controls.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2026-07-02-cloud-sync-16x9.webp" alt="Cloud Sync v2 in the June 2026 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Cloud Sync v2</h3><p>Journal-based delta sync replaces full-state uploads and resolves changes per key.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2026-07-04-preview-16x9.webp" alt="Preview in the June 2026 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Preview</h3><p>A focused document viewer adds Finder associations, import, Save As, and export.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2026-07-03-international-16x9.webp" alt="International preferences in the June 2026 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>International preferences</h3><p>An interactive world map sets the time zone used across the system.</p></div></article>
+</div>
+<details>
+<summary>More from this month (43)</summary>
+<ul><li><strong>Sync v1 retirement</strong>: remove manual cloud backup endpoints and promote restored local backups into Sync v2.</li></ul><ul><li>Move legacy Redis backfill and deletion into a standalone migration CLI.</li><li>Cut about 1MB of boot-critical JavaScript and reduce hot subscriptions, polling, and persistence work.</li><li>Redesign Control Panels around a System Preferences layout with a consolidated Account menu.</li><li>Add locale formats and an interactive time-zone picker to International preferences.</li><li>Add day/night, now-playing, shuffle, Weather, and Lyrics wallpaper modes.</li><li>Add selectable accent colors across Aqua and System 7.</li><li>Add self-service account recovery and deletion.</li><li>Publish the Privacy Policy and Terms of Service.</li><li>Improve stable cover-derived glow and karaoke timing across iPod and Karaoke.</li><li>Allow multi-day all-day calendar events.</li><li>Show cloud sync upload progress in the menubar.</li><li>Adopt a shared Help/About dialog state across apps.</li><li>Add a Zod request-body validation layer at the apiHandler boundary.</li><li>Add Open Graph share previews for newer apps.</li><li>Decompose the iPod logic hook into focused sub-hooks and route store debug logs through a production-silent logger.</li><li>Fix mobile desktop context-menu taps, Internet Explorer history tracking on proxied link navigation, and help-doc links opening app routes instead of /docs.</li><li>Secure realtime: authorize private chat/sync channels (fixes a channel-auth leak); enforce banned users and apply shared login lockout to registration.</li><li>Refactor menubars: migrate remaining app menus to descriptors (radio + submenu-disabled support); surface cloud sync activity in a menubar dropdown on hover or tap.</li><li>Add keyboard shortcuts in menus (Cmd/Ctrl-aware) and a stored user timezone context.</li><li>Add an admin Redis browser with prefix-tree navigation, metadata pipelining, and doc caching; add an admin action audit log; list rooms in a View-menu submenu.</li><li>Add blur-up progressive loading and crossfade transitions for wallpapers; new default wallpapers (Mt Fuji, dandelion seeds, earth moon horizon); now-playing cover fills the desktop.</li><li>Show a rounded corner mask during boot; accent-theme the Aqua boot overlay and logo.</li><li>Add dark mode for docs pages and Internet Explorer chrome; make the IE loading bar dark-mode aware; refresh stale documentation.</li><li>Unify shader perf heuristics into a 3-tier classifier (off/reduced/full), migrate existing users, and throttle shader backgrounds on mobile.</li><li>iPod / Karaoke: restart-on-previous and Apple Music shuffle-history parity; fix karaoke word-highlight mask timing, shadow clipping, and left alignment; skip redundant cached glow recalculation.</li><li>Reactively merge external/sync/cloud TextEdit updates without losing the caret; fix the TextEdit slash menu and editor state bugs.</li><li>Stop a Telegram document tool-call retry loop with idempotent updates.</li><li>Add a sync maintenance cron (<code>/api/cron/sync-maintenance</code>): retire frozen v1 sync keys with 90-day TTLs and garbage-collect unreferenced content-addressed blobs (mark-and-sweep with a 24h grace window).</li><li>Sort private chats by online status and recency; fix mobile Chats sidebar scrolling and overlay borders.</li><li>Restrict IRC room creation to admins; scope IRC channel updates to active chat rooms.</li><li>Simplify audio ducking and volume handling.</li><li>Extract pure helpers from large hooks (Finder file system, IE url bar, Chats fuzzy search); unify the file-content <code>StoredContent</code> type; route Ryo tool loops through <code>ToolLoopAgent</code>.</li><li>Rename theme flags <code>isXpTheme</code> → <code>isWindowsTheme</code>, <code>isMacOsxTheme</code> → <code>isMacOSTheme</code> via <code>useThemeFlags()</code>; refactor song metadata sync helpers.</li><li>Remove React Scan integration, legacy migration paths, and dead code.</li><li>Improve batch metadata cache listing and apply consistent accent-derived selection color for menus and selected items.</li><li>Style the Admin Cursor agents view with semi-transparent amber.</li><li>Fix Workbox stale app shell caching after deploys.</li><li>Fix iPod cover-color sync drift and the Chats scroll-to-bottom chevron contrast in Aqua dark mode.</li><li>Fix themed icon cache recovery; set the root document background to black.</li><li>Make Redis backfill reliable on Upstash; fix migration log autoscroll and the Aqua glass sidebar gap.</li><li>Add a codebase audit roadmap with "do first" API hardening.</li><li>Fix always-pass, mislabeled, and weak-assertion tests from the audit.</li></ul>
+</details>
+<h2>May 2026</h2>
+<div class="changelog-feature-grid">
+<article class="changelog-feature"><img src="/docs-assets/changelog/2026-05-01-maps-16x9.webp" alt="Maps in the May 2026 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Maps</h3><p>MapKit search, saved places, and chat place cards bring Apple Maps into ryOS.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2026-05-02-ipod-16x9.webp" alt="iPod modern UI in the May 2026 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>iPod modern UI</h3><p>A new classic-inspired player adds Cover Flow, games, and Apple Music.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2026-05-03-virtual-pc-16x9.webp" alt="Virtual PC v86 in the May 2026 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Virtual PC (v86)</h3><p>The emulator browser expands to classic Windows, Linux, BSD, and ReactOS images.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2026-05-04-dashboard-16x9.webp" alt="Dashboard in the May 2026 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Dashboard</h3><p>Aquarium and currency widgets join the responsive widget canvas.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2026-05-05-tv-16x9.webp" alt="Ryo TV in the May 2026 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Ryo TV</h3><p>Fullscreen controls, channel graphics, and CRT details make channel surfing feel complete.</p></div></article>
+</div>
+<details>
+<summary>More from this month (34)</summary>
+<ul><li>Polish TV with a channel bug, idle bursts, drawer sounds, and fullscreen controls.</li></ul><ul><li>Centralize shared platform styling with <code>data-os-platform</code> and menu tokens.</li><li>Remove the CandyBar dock icon pack browser.</li><li>Add Cover Flow on fullscreen long-press and a browser-fullscreen Apple menu toggle.</li><li>Chats: Streamdown message rendering; subtler tool-error styling; extend Cursor SDK run Redis TTL to 90 days; rename channel prompt to "Make a new channel...".</li><li>iPod / Karaoke: Cover Flow title-bar toggle; Apple Music sharing copies direct links; default Cover display mode; locale-aware lyrics <code>auto</code> translation; karaoke visual-effect gating and hidden-video perf.</li><li>Calendar: tray event/todo details, drag/resize, keyboard delete; fix tray delete layout, mobile scroll during drag, and bottom padding clipping.</li><li>Maps / Synth / TextEdit / TV: recreate MapKit after minimize; mobile synth preset UI; macOSX TextEdit heading font; theme UI font for TV channel-creation shimmer.</li><li>Shared UI: extract <code>FullscreenMobileDismiss</code> for TV/Karaoke fullscreen portals; generalize <strong>AppDrawer</strong> (TV/Calendar) with viewport-aware repositioning.</li><li>Admin: dashboard server card, panel headers, agent counts, relaxed rate limits, sidebar/View menu reordering; analytics top songs/sites/countries and app events.</li><li>React 19 hardening: migrate deprecated APIs, refactor cascading setState to useReducer, effect cleanups, stable list keys, admin helper hoisting.</li><li>CI / deploy: Coolify webhook deploy, GHCR image pipeline, decouple test/build from main pushes; security batch (password change flow, applet sandboxing, rate-limit hardening).</li><li>Docs: Maps app page, Virtual PC v86 refresh, Admin Cursor agents, Dashboard Aquarium; regenerate static HTML.</li><li>Fix duplicate-key empty dock slots (repro in Safari).</li><li>Fix empty/broken dock slots from stale or unrenderable entries.</li><li>Improve PWA precache with curated Workbox entries, network-aware prefetch, and offline fixes.</li><li>Subdue dark-mode shimmer on tool call loading states.</li><li>Style Cursor agent chat cards like Maps with pinstripes.</li><li>Match dark-theme lyrics search dialog to song search.</li><li>Unify duplicated iPod and Karaoke media app code paths.</li><li>Split large React components into focused modules.</li><li>Align submenu trigger font size with menu items.</li><li>Fullscreen on <code>documentElement</code> so menubar portals stay visible.</li></ul>
+</details>
+<h2>April 2026</h2>
+<div class="changelog-feature-grid">
+<article class="changelog-feature"><img src="/docs-assets/changelog/2026-04-01-ryo-tv-16x9.webp" alt="Ryo TV in the April 2026 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Ryo TV</h3><p>AI-generated channels, CRT effects, captions, and custom lineups launch as a new app.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2026-04-02-chats-16x9.webp" alt="IRC and Cursor agents in the April 2026 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>IRC and Cursor agents</h3><p>Chats gains IRC discovery and live Cursor Cloud agent runs.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2026-04-03-karaoke-16x9.webp" alt="Karaoke in the April 2026 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Karaoke</h3><p>Title cards, smoother marquees, and faster lyric rendering polish fullscreen playback.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2026-04-04-ipod-16x9.webp" alt="iPod in the April 2026 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>iPod</h3><p>Shared media controls and Cover Flow connect the player with Karaoke.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2026-04-05-wallpapers-16x9.webp" alt="Wallpaper system in the April 2026 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Wallpaper system</h3><p>Leopard sets, improved browsing, and persisted display settings refresh the desktop.</p></div></article>
+</div>
+<details>
+<summary>More from this month (13)</summary>
+<ul><li>Add Leopard wallpaper sets, picker improvements, and persisted display settings.</li></ul><ul><li>Refresh default desktop shortcuts and Chats icons across classic themes.</li><li>Optimize AI system prompts for static caching.</li><li>TV (CRT & playback): multi-stage power on/off, screen on/off with play/pause, LCD Filter toggle, opaque static and native-refresh noise, lineup-based channel numbers, mobile Safari sync play, hide CC during transitions, reset-channels item, Shorts exclusion, substring-confusable YouTube host rejection (CodeQL).</li><li>TV (lineup & drawer): dedicated channel cloud sync, YouTube URL paste, playlist drawer (side panel + compact bottom), drawer remove control, cached random playlists, prepopulate from exported library (incl. Taiwan), allow hiding default channels, synced reset-channel deletes.</li><li>TV (UI): marquee-scroll long NET names, inline AI channel creation shimmer, Ryo TV pulls from Videos library, channel-bug and fullscreen control groundwork.</li><li>Chats: localize toasts, Applet Viewer flows, and Finder list icons; 400px new-chat dialog max width; IRC channel list aligned with lyrics search dialog; dialog/tab truncation constraints; stabilize IRC tab; delegate embedded <code>StartGrindPlanning</code> to parent.</li><li>Karaoke / iPod: react to locale changes for lyrics translation <code>auto</code> mode; open Karaoke cover flow from title art.</li><li>macOSX: include CJK and emoji pixel fonts in LCD font stack.</li><li>Control Panels: retro Login button on System 7; desktop-shell fullscreen menubar flicker fix.</li><li>Files: sparse default desktop shortcuts on System 7 and Windows themes; guard optional <code>aliasTarget</code> in System 7 desktop migration.</li><li>IRC: use <code>crypto.randomInt</code> for bridge IRC nick suffix.</li><li>Tests: cover <code>cursor-agent</code> PR URL extraction and follow-up pre-checks.</li></ul>
+</details>
+<h2>March 2026</h2>
+<div class="changelog-feature-grid">
+<article class="changelog-feature"><img src="/docs-assets/changelog/2026-03-01-calendar-16x9.webp" alt="Calendar in the March 2026 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Calendar</h3><p>iCal support, todos, and Dashboard integration make scheduling useful across apps.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2026-03-02-dashboard-16x9.webp" alt="Dashboard in the March 2026 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Dashboard</h3><p>Stocks, Dictionary, Translator, and smarter placement redesign the widget layer.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2026-03-03-finder-16x9.webp" alt="Finder sharing in the March 2026 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Finder sharing</h3><p>AirDrop-style transfers, multi-select, and universal undo expand file workflows.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2026-03-04-contacts-16x9.webp" alt="Contacts in the March 2026 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Contacts</h3><p>vCard import and cloud sync add a system address book.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2026-03-05-cloud-sync-16x9.webp" alt="Cloud Sync in the March 2026 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Cloud Sync</h3><p>Logical domains upload settings and files incrementally instead of replacing everything.</p></div></article>
+</div>
+<details>
+<summary>More from this month (26)</summary>
+<ul><li>Add and apply dock icon packs with CandyBar.</li></ul><ul><li>Persist Auto Sync server-side with incremental settings uploads.</li><li>Add a hardened server-side <code>webFetch</code> chat tool.</li><li>Improve presence heartbeats and recover from partial sync or invalid theme state.</li><li>Improve iPod/karaoke playback, voice ducking for TTS/karaoke, and iPod widget control for karaoke.</li><li>Switch parse-title to Gemini 3 Flash; harden add-track against CORS, duplicates, and Shorts URLs.</li><li>Enable Gemini web search in chat for authenticated gemini-3-flash users; upgrade default chat/image models (gpt-5.4, etc.).</li><li>Admin dashboard date range (Today/7d/14d/30d); calendar todos with due dates and mobile editing.</li><li>Finder Go Up, sidebar reorder, narrow sidebar hide; refactor apiHandler across APIs; Bun SSE improvements.</li><li>Smart weather default (San Francisco); Vercel Blob / S3-compatible storage switch; TrafficLightButton for dialogs. <!-- pragma: allowlist secret --></li><li>Stale cache recovery clears storage and unregisters service worker; subdomain wildcard CORS; fix dev PORT clash when <code>.env.local</code> sets 3000; reduce app reload loops on version update.</li><li>Remove Telegram reply truncation; refactor cloud sync client (single transport, logical grouping); optimize IndexedDB hot paths.</li><li>Centralize frontend API paths; unify IndexedDB/backup access; remove legacy sync public routes.</li><li>Docs: simplification waves, audit roadmaps, sync utility ordering, browser sidecar plan.</li></ul>
+</details>
+<h2>February 2026</h2>
+<div class="changelog-feature-grid">
+<article class="changelog-feature"><img src="/docs-assets/changelog/2026-02-01-winamp-16x9.webp" alt="Winamp in the February 2026 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Winamp</h3><p>Webamp joins ryOS with skins, YouTube seeking, and iPod library loading.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2026-02-02-ipod-ambient-16x9.webp" alt="Ambient visuals in the February 2026 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Ambient visuals</h3><p>Audio-reactive liquid and warp backgrounds respond to playback.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2026-02-03-karaoke-16x9.webp" alt="Karaoke display modes in the February 2026 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Karaoke display modes</h3><p>Karaoke and iPod share selectable fullscreen visual modes.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2026-02-04-chats-memory-16x9.webp" alt="Ryo memory in the February 2026 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Ryo memory</h3><p>Daily notes and long-term memories give Chats useful continuity.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2026-02-05-dashboard-16x9.webp" alt="Dashboard in the February 2026 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Dashboard</h3><p>Widgets keep lightweight information close without opening full apps.</p></div></article>
+</div>
+<details>
+<summary>More from this month (10)</summary>
+<ul><li>Add app and desktop error boundaries for safer recovery.</li></ul><ul><li>Improve cloud backup and restore with increased limit, progress tracking, and UI enhancements.</li><li>Refactor daily notes processing for improved efficiency and reduced timeouts.</li><li>Fix Winamp icon theming, playlist layout, and foreground handling.</li><li>Localize Winamp and cloud sync strings across multiple languages.</li><li>Update Admin panel to display daily notes alongside long-term memories and add memory management tools.</li><li>Fix proactive greeting display and animation.</li><li>Improve memory timestamps and stale-memory cleanup.</li><li>Update AI models and restrict debug mode to admin users.</li><li>Fix missing Vercel rewrites for specific URLs.</li></ul>
+</details>
+<h2>January 2026</h2>
+<div class="changelog-feature-grid">
+<article class="changelog-feature"><img src="/docs-assets/changelog/2026-01-01-listen-together-16x9.webp" alt="Listen Together in the January 2026 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Listen Together</h3><p>iPod and Karaoke can host shared sessions with invites and reactions.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2026-01-02-infinite-mac-16x9.webp" alt="Infinite Mac in the January 2026 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Infinite Mac</h3><p>Scaling, screenshots, and stronger window controls improve the classic Mac emulator.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2026-01-03-stickies-16x9.webp" alt="Stickies in the January 2026 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Stickies</h3><p>Draggable, colored notes add a lightweight scratchpad to the desktop.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2026-01-04-chats-16x9.webp" alt="Chats in the January 2026 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Chats</h3><p>Image uploads and AI memory extraction broaden conversations.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2026-01-05-finder-16x9.webp" alt="Finder in the January 2026 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Finder</h3><p>File browsing remains the center of the growing multi-app desktop.</p></div></article>
+</div>
+<details>
+<summary>More from this month (11)</summary>
+<ul><li>Migrate to AI SDK 6.0 and structured song-title output.</li></ul><ul><li>Improve application launch animations and styling.</li><li>Enhance CoverFlow with improved styling, perspective calculations, and track playback.</li><li>Update macOS theme with aqua styling for buttons, progress bars, and other UI elements.</li><li>Refactor application logic into reusable hooks.</li><li>Update documentation with comprehensive guides for ryOS applications and API endpoints.</li><li>Fix audio playback in Safari and improve audio context handling.</li><li>Standardize button attributes and icon sizes across the application.</li><li>Improve Terminal with grep and uptime commands; enhance Vim with search and visual modes.</li><li>Update translations across languages for clarity and consistency.</li><li>Improve error handling and logging throughout the application.</li></ul>
+</details>
+<h2>December 2025</h2>
+<div class="changelog-feature-grid">
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-12-01-cover-flow-16x9.webp" alt="Cover Flow in the December 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Cover Flow</h3><p>Interactive album art gains CD motion and direct playback controls.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-12-02-karaoke-16x9.webp" alt="Karaoke in the December 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Karaoke</h3><p>A dedicated fullscreen player synchronizes video, music, and timed lyrics.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-12-03-videos-16x9.webp" alt="Videos in the December 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Videos</h3><p>The media library connects playback with iPod and Karaoke.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-12-04-control-panels-16x9.webp" alt="International settings in the December 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>International settings</h3><p>System language and localization become user-selectable.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-12-05-finder-16x9.webp" alt="Mission Control in the December 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Mission Control</h3><p>Window management gains Exposé-style overview and a screen saver.</p></div></article>
+</div>
+<details>
+<summary>More from this month (12)</summary>
+<ul><li>Add KuGou song metadata lookup and Redis caching.</li></ul><ul><li>Add an Admin app for managing users and songs.</li><li>Fix lyrics translation, furigana, and soramimi processing.</li><li>Improve iPod and Karaoke touch handling and playback stability.</li><li>Update Apple menu with new items and improved functionality.</li><li>Enhance lyrics display with text shadows, word timing, and font customization.</li><li>Refactor lyrics processing and API endpoints for performance and maintainability.</li><li>Update dependencies and optimize Vite configuration.</li><li>Add support for compressed content in song import/export.</li><li>Improve error handling and timeout management in AI generation.</li><li>Enhance localization across components and dialogs.</li><li>Fix UI layout issues in iPod, Karaoke, and other components.</li></ul>
+</details>
+<h2>November 2025</h2>
+<div class="changelog-feature-grid">
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-11-01-applet-store-16x9.webp" alt="Applet Store in the November 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Applet Store</h3><p>AI-generated applets can be created, shared, imported, and managed.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-11-02-chats-16x9.webp" alt="AI chat tools in the November 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>AI chat tools</h3><p>Ryo gains applet and file-system tools for richer desktop actions.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-11-03-ipod-video-16x9.webp" alt="iPod video in the November 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>iPod video</h3><p>Video playback, translation, and fullscreen controls join the music player.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-11-04-finder-16x9.webp" alt="Desktop shortcuts in the November 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Desktop shortcuts</h3><p>Theme-aware shortcuts and Trash behavior make files easier to reach.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-11-05-paint-16x9.webp" alt="Paint selections in the November 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Paint selections</h3><p>Selection tools become more capable inside the MacPaint-inspired canvas.</p></div></article>
+</div>
+<details>
+<summary>More from this month (10)</summary>
+<ul><li>Add theme-aware Desktop and Finder shortcuts with Trash support.</li></ul><ul><li>Fix applet loading, sharing, and display.</li><li>Update toast notifications for prefetching and version updates.</li><li>Enhance PaintCanvas selection tools.</li><li>Refactor components for clarity, maintainability, and performance.</li><li>Add analytics tracking for applet viewer and key events.</li><li>Update dependencies and build configurations.</li><li>Improve error handling and logging in applet-ai.</li><li>Enhance rate limiting and authentication in applet-ai and AppStoreFeed.</li><li>Refactor Chats with Ryo help content and descriptions.</li></ul>
+</details>
+<h2>October 2025</h2>
+<div class="changelog-feature-grid">
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-10-01-applet-viewer-16x9.webp" alt="Applet Viewer in the October 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Applet Viewer</h3><p>Generated applets gain a dedicated viewer with sharing and import or export.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-10-02-chats-16x9.webp" alt="Applet generation in the October 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Applet generation</h3><p>Chats can generate applets and hand them to the viewer.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-10-03-textedit-16x9.webp" alt="Generated HTML in the October 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Generated HTML</h3><p>Editable applet content can be inspected and saved as HTML.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-10-04-finder-16x9.webp" alt="Applet files in the October 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Applet files</h3><p>Finder recognizes applet assets and their icons.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-10-05-control-panels-16x9.webp" alt="Responsive applets in the October 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Responsive applets</h3><p>Updated design guidance keeps generated interfaces readable at different sizes.</p></div></article>
+</div>
+<details>
+<summary>More from this month (8)</summary>
+<ul><li>Add icon support and toast notifications for generated HTML applets.</li></ul><ul><li>Enhance MacDock with emoji scaling and layout adjustments.</li><li>Improve AI prompt instructions for app generation and Chinese responses.</li><li>Refine font handling for macOSX theme in applet viewer and HTML preview.</li><li>Update app icons and file handling for applets.</li><li>Add watch option to Vite server configuration to ignore terminal files.</li><li>Fix login message shown when user was already logged in.</li><li>Add new songs to ipod-videos.</li></ul>
+</details>
+<h2>September 2025</h2>
+<div class="changelog-feature-grid">
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-09-01-lyrics-16x9.webp" alt="Lyrics translation in the September 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Lyrics translation</h3><p>Translated lyrics persist and can be refreshed on demand.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-09-02-ai-chat-16x9.webp" alt="AI chat in the September 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>AI chat</h3><p>Automatic message handling and clearer logs improve Ryo conversations.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-09-03-textedit-16x9.webp" alt="TextEdit in the September 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>TextEdit</h3><p>More reliable instance fallback keeps editor windows available.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-09-04-finder-16x9.webp" alt="Finder in the September 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Finder</h3><p>File workflows stay integrated with the expanding media and editor apps.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-09-05-control-panels-16x9.webp" alt="Model settings in the September 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Model settings</h3><p>The default assistant progresses from Claude 4.5 to GPT-5.</p></div></article>
+</div>
+<details>
+<summary>More from this month (8)</summary>
+<ul><li>Fix translation dropdown and lyric offset for specific songs.</li></ul><ul><li>Update dependencies, including zod upgrade for AI SDK requirements.</li><li>Refactor lyrics display delay; persist translation language preference.</li><li>Increase lyrics translation timeout to 120 seconds.</li><li>Add new videos to ipod-videos and update song details.</li><li>Add more prefixes to skip in LRC parsing; skip recording engineer/digital editing prefixes.</li><li>Remove rate limiting from lyrics translation API.</li><li>Clean up vite.config.ts and vercel.json configuration.</li></ul>
+</details>
+<h2>August 2025</h2>
+<div class="changelog-feature-grid">
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-08-01-dock-and-finder-16x9.webp" alt="macOS-style Dock in the August 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>macOS-style Dock</h3><p>Animated app icons, focus, and touch support establish the desktop launcher.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-08-02-chat-rooms-16x9.webp" alt="Chat rooms in the August 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Chat rooms</h3><p>Presence, moderation, and collapsible room sections improve public chat.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-08-03-textedit-16x9.webp" alt="TextEdit in the August 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>TextEdit</h3><p>A new editor context and toolbar make document work more reliable.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-08-04-authentication-16x9.webp" alt="Authentication in the August 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Authentication</h3><p>Redis-backed rate limits and multiple tokens harden account sessions.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-08-05-ipod-16x9.webp" alt="iPod in the August 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>iPod</h3><p>The player continues to gain responsive controls and a larger library.</p></div></article>
+</div>
+<details>
+<summary>More from this month (11)</summary>
+<ul><li>Update the default AI model to GPT-4.1.</li></ul><ul><li>Add music videos by Crush and ILLIT to the iPod videos collection.</li><li>Update iframe sandbox security with enhanced permissions.</li><li>Improve Dock with mobile/touch support, dynamic app focus/launch logic, and macOS X theme integration.</li><li>Enhance chat room messages with aquarium emoji support and improved rendering.</li><li>Implement CORS and rate limiting across multiple API endpoints.</li><li>Update themes and styling for consistency across components and macOS themes.</li><li>Enforce password requirements for user creation.</li><li>Refactor Terminal for improved functionality and organization.</li><li>Add 404 page redirect to homepage.</li><li>Reorder and restore previously removed video entries.</li></ul>
+</details>
+<h2>July 2025</h2>
+<div class="changelog-feature-grid">
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-07-01-chats-aquarium-16x9.webp" alt="Emoji aquarium in the July 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Emoji aquarium</h3><p>Aquarium messages bring a playful animated scene into Chats.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-07-02-ipod-16x9.webp" alt="iPod in the July 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>iPod</h3><p>Fullscreen lyrics and touch controls improve mobile music playback.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-07-03-themes-16x9.webp" alt="Themes in the July 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Themes</h3><p>macOS, Windows 98, and Windows XP become complete desktop choices.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-07-04-link-previews-16x9.webp" alt="Link previews in the July 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Link previews</h3><p>Chats recognizes YouTube and web links with custom previews.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-07-05-finder-16x9.webp" alt="App management in the July 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>App management</h3><p>Window and instance handling becomes faster and more consistent.</p></div></article>
+</div>
+<details>
+<summary>More from this month (11)</summary>
+<ul><li>Refactor app and instance management for performance and consistency.</li></ul><ul><li>Add chat burst rate limiting for public rooms; enhance username handling in Redis.</li><li>Fix mobile Safari playback; improve fullscreen video player interactions.</li><li>Update default wallpapers; improve wallpaper routing and caching.</li><li>Enhance chat message component with scrollbar width handling.</li><li>Improve mobile touch interactions; prevent unwanted gestures.</li><li>Switch lyrics translation from OpenAI to Google Gemini.</li><li>Refactor urgent message animations in ChatMessages.</li><li>Update Terminal to use Monaco font; adjust sound playback logic.</li><li>Enhance token management and verification.</li><li>Improve icon caching and versioning strategy.</li></ul>
+</details>
+<h2>June 2025</h2>
+<div class="changelog-feature-grid">
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-06-01-chat-rooms-16x9.webp" alt="Private chat rooms in the June 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Private chat rooms</h3><p>Presence and room management expand beyond the original public channels.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-06-02-context-menus-16x9.webp" alt="Context menus in the June 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Context menus</h3><p>Desktop and Finder actions move into data-driven right-click menus.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-06-03-ipod-16x9.webp" alt="iPod in the June 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>iPod</h3><p>New videos, click-wheel sound, and volume settings deepen the player.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-06-04-passwords-16x9.webp" alt="Password management in the June 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Password management</h3><p>Account and password controls become part of the desktop experience.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-06-05-internet-explorer-16x9.webp" alt="Internet Explorer in the June 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Internet Explorer</h3><p>The Time Machine browser keeps favorites and historical navigation close.</p></div></article>
+</div>
+<details>
+<summary>More from this month (11)</summary>
+<ul><li>Add password management to Chats.</li></ul><ul><li>Add user-specific token management in chat API and AI chat requests.</li><li>Update rate limiting and input validation for chat rooms.</li><li>Extend user token expiration and implement token refresh.</li><li>Refactor authentication to prioritize headers and improve logging.</li><li>Update iPod with new videos, clickwheel sound, and volume settings.</li><li>Improve file metadata restoration with existing UUID preservation.</li><li>Fix Safari emoji rendering; update SpeechHighlight extension.</li><li>Refactor Redis key retrieval to use SCAN.</li><li>Update dependencies and refactor TypeScript type assertions.</li><li>Add login and logout commands and improve related UI.</li></ul>
+</details>
+<h2>May 2025</h2>
+<div class="changelog-feature-grid">
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-05-01-multi-instance-finder-16x9.webp" alt="Multi-instance Finder in the May 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Multi-instance Finder</h3><p>Multiple Finder and Terminal windows gain predictable ordering.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-05-02-chats-16x9.webp" alt="Chats in the May 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Chats</h3><p>HTML replies, mentions, deletion, and app tools broaden conversations.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-05-03-ipod-16x9.webp" alt="iPod in the May 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>iPod</h3><p>Fullscreen lyrics, swipe navigation, and library import or export arrive.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-05-04-textedit-16x9.webp" alt="TextEdit in the May 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>TextEdit</h3><p>Markdown conversion, search and replace, and file handling mature.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-05-05-internet-explorer-16x9.webp" alt="Internet Explorer in the May 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Internet Explorer</h3><p>Favorites and direct navigation connect the browser to the rest of ryOS.</p></div></article>
+</div>
+<details>
+<summary>More from this month (11)</summary>
+<ul><li>Add chat mentions, online status, message deletion, and room-management improvements.</li></ul><ul><li>Update iPod with new video entries, lyric offset adjustments, and playback synchronization.</li><li>Enhance chat UI with layout consistency, interaction sounds, and copy message.</li><li>Improve Internet Explorer with direct passthrough URL handling, updated favorites, and navigation controls.</li><li>Refactor audio synthesis and sound handling for performance and volume control.</li><li>Fix chat message display, audio context management, and file handling bugs.</li><li>Update AI prompts and instructions for chat response behavior and tool usage.</li><li>Enhance Control Panels with volume mute toggle and improved sound settings UI.</li><li>Improve mobile responsiveness in WindowFrame and ChatsAppComponent.</li><li>Add TextEdit tool call for creating a blank document.</li><li>Implement Redis caching for lyrics and translation requests.</li></ul>
+</details>
+<h2>April 2025</h2>
+<div class="changelog-feature-grid">
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-04-01-time-machine-16x9.webp" alt="Internet Explorer Time Machine in the April 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Internet Explorer Time Machine</h3><p>Browse past and future versions of the web from one address bar.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-04-02-ai-chat-16x9.webp" alt="Internet Explorer AI in the April 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Internet Explorer AI</h3><p>Generated pages, caching, and shared URLs connect the browser with Ryo.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-04-03-ipod-16x9.webp" alt="iPod in the April 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>iPod</h3><p>Media playback remains available beside the new browsing experience.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-04-04-finder-16x9.webp" alt="Finder in the April 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Finder</h3><p>Files can move between the browser, editors, and media apps.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-04-05-paint-16x9.webp" alt="Paint in the April 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Paint</h3><p>The MacPaint-style canvas stays integrated with shared files.</p></div></article>
+</div>
+<details>
+<summary>More from this month (10)</summary>
+<ul><li>Update Internet Explorer menu bar with Share App and reordered menu items.</li></ul><ul><li>Improve video management with new default videos and updated titles and artist names.</li><li>Enhance font mapping and add Jacquard font support.</li><li>Update default favorites in Internet Explorer store.</li><li>Refine HTML sanitization in HtmlPreview for security and cleanliness.</li><li>Improve error handling and logging in Internet Explorer and iframe-check API.</li><li>Update dependencies and TypeScript configuration.</li><li>Implement CORS support in API endpoints.</li><li>Add browser headers and pixelated rendering for images in iframe-check API.</li><li>Refactor Chats, Videos, and iPod to use Zustand for state management.</li></ul>
+</details>
+<h2>March 2025</h2>
+<div class="changelog-feature-grid">
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-03-01-synth-16x9.webp" alt="Synth in the March 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Synth</h3><p>Preset management and a 3D waveform launch a playable instrument.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-03-02-terminal-16x9.webp" alt="Terminal in the March 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Terminal</h3><p>Vim, new commands, command history, and streaming HTML previews arrive.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-03-03-chats-16x9.webp" alt="Chats in the March 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Chats</h3><p>Pusher-powered realtime messages add rooms, presence, and moderation.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-03-04-ipod-16x9.webp" alt="iPod in the March 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>iPod</h3><p>Video playback and responsive controls expand the music player.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-03-05-photo-booth-16x9.webp" alt="Photo Booth in the March 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Photo Booth</h3><p>Camera selection, filters, file saving, and iOS support add a new creative app.</p></div></article>
+</div>
+<details>
+<summary>More from this month (11)</summary>
+<ul><li>Refactor the Chat API for performance, error handling, and model selection.</li></ul><ul><li>Enhance Terminal with Vim editor, new commands (echo, whoami, date), and command history navigation.</li><li>Improve iPod with touch event handling, animated text scrolling, and dynamic video playlist loading.</li><li>Update chat generation instructions for UI element sizing, container wrapping, and responsive design.</li><li>Refactor HtmlPreview for improved scaling, positioning, and animation during streaming.</li><li>Enhance Desktop and useWallpaper for video wallpaper handling and loading state.</li><li>Add IndexedDB backup and restore in Control Panels.</li><li>Implement Blob content handling in Terminal, TextEdit, Finder, and Paint.</li><li>Update dependencies and clean up unused variables.</li><li>Improve sound effects in Terminal, HtmlPreview, and ChatMessages.</li><li>Refactor vibration handling in iPod and ChatMessages.</li></ul>
+</details>
+<h2>February 2025</h2>
+<div class="changelog-feature-grid">
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-02-01-paint-16x9.webp" alt="Paint in the February 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Paint</h3><p>A MacPaint-inspired canvas launches with patterns, selections, undo, and touch.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-02-02-videos-16x9.webp" alt="Videos in the February 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Videos</h3><p>A retro CD-player interface wraps responsive video playback.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-02-03-virtual-pc-16x9.webp" alt="Virtual PC in the February 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Virtual PC</h3><p>Classic games run inside a DOSBox-powered PC app.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-02-04-finder-16x9.webp" alt="IndexedDB files in the February 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>IndexedDB files</h3><p>Images and documents move into a durable browser file system.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-02-05-textedit-16x9.webp" alt="TextEdit in the February 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>TextEdit</h3><p>Markdown, drag and drop, and document commands improve editing.</p></div></article>
+</div>
+<details>
+<summary>More from this month (11)</summary>
+<ul><li>Add backup and restore to Control Panels.</li></ul><ul><li>Add advanced image filters and improved import scaling to Paint.</li><li>Add CRT display mode with scanline effect to Videos.</li><li>Enhance chat with nudge feature, urgent message highlighting, and markdown parsing.</li><li>Improve file management with restore and rename in Finder.</li><li>Add MSN nudge sound effect and tooltip to audio input button.</li><li>Update AI assistant system prompt with expanded persona and app details.</li><li>Add chat typing synthesis preset selection to Control Panels.</li><li>Improve canvas touch and pointer event handling across Paint and other apps.</li><li>Add storage space tracking and UI improvements to Finder.</li><li>Enhance window management with improved resize delta calculations.</li></ul>
+</details>
+<h2>January 2025</h2>
+<div class="changelog-feature-grid">
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-01-01-desktop-16x9.webp" alt="ryOS launches in the January 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>ryOS launches</h3><p>A compact desktop starts with Soundboard, Internet Explorer, and Chats.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-01-02-soundboard-16x9.webp" alt="Soundboard in the January 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Soundboard</h3><p>Record sounds, see waveforms, and organize clips into boards.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-01-03-soundboard-library-16x9.webp" alt="Sound libraries in the January 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Sound libraries</h3><p>Named boards keep themed sound collections one click away.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-01-04-internet-explorer-16x9.webp" alt="Internet Explorer in the January 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Internet Explorer</h3><p>Favorites and Wayback Machine navigation bring the web onto the desktop.</p></div></article>
+<article class="changelog-feature"><img src="/docs-assets/changelog/2025-01-05-chats-16x9.webp" alt="Chats in the January 2025 ryOS snapshot" width="1280" height="720" loading="lazy"><div class="changelog-feature-copy"><h3>Chats</h3><p>Ryo debuts with persistent messages and an animated typing display.</p></div></article>
+</div>
+<details>
+<summary>More from this month (11)</summary>
+<ul><li>Add Minesweeper, Finder, and Control Panels to the multi-app desktop.</li></ul><ul><li>Add sound effects for window operations, buttons, menus, and chat interactions.</li><li>Implement chat typing synthesis with Tone.js and pentatonic scale.</li><li>Add audio transcription for voice input in Chats and TextEdit.</li><li>Improve mobile responsiveness with touch support, swipe navigation, and adaptive window sizing.</li><li>Add SEO meta tags, favicon, and Geneva font for classic Mac aesthetics.</li><li>Implement localStorage persistence for app state across sessions.</li><li>Add About This Computer dialog with dynamic memory usage visualization.</li><li>Add help and about dialogs with grid layout to all apps.</li><li>Enhance Internet Explorer with loading states, error handling, and favicon support.</li><li>Add emoji picker, wallpaper selection, and UI interaction sound effects.</li></ul>
+</details>
+<hr>
+<em>This changelog is maintained from git history and manual curation. Last updated: 2026-07-07</em>
+      </article>
+      
+      <nav class="nav">
+        <a href="/docs/opds-api">← Books OPDS Catalog</a>
+        <a href="/docs/privacy">Privacy Policy →</a>
+      </nav>
+      
+    </main>
+  </div>
+  
+  <script>
+    function toggleNavGroup(button) {
+      const group = button.closest('.nav-group');
+      const children = group.querySelector('.nav-children');
+      const svg = button.querySelector('svg');
+      const isExpanded = group.classList.contains('expanded');
+      
+      if (isExpanded) {
+        group.classList.remove('expanded');
+        children.style.display = 'none';
+        svg.style.transform = 'rotate(0deg)';
+        button.setAttribute('aria-expanded', 'false');
+      } else {
+        group.classList.add('expanded');
+        children.style.display = 'block';
+        svg.style.transform = 'rotate(90deg)';
+        button.setAttribute('aria-expanded', 'true');
+      }
+    }
+    
+    document.addEventListener('click', (e) => {
+      const sidebar = document.querySelector('.sidebar');
+      const menuBtn = document.querySelector('.menu-btn');
+      const clickedMenuBtn = menuBtn && menuBtn.contains(e.target);
+      if (sidebar.classList.contains('open') && !sidebar.contains(e.target) && !clickedMenuBtn) {
+        sidebar.classList.remove('open');
+      }
+    });
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    // Stash each diagram's source so we can re-render with a fresh palette when
+    // the color scheme is toggled live (mermaid bakes colors into the SVG).
+    var diagrams = Array.prototype.slice.call(document.querySelectorAll('pre.mermaid'));
+    diagrams.forEach(function (el) {
+      if (el.getAttribute('data-mermaid-src') === null) {
+        el.setAttribute('data-mermaid-src', el.textContent);
+      }
+    });
+    function themeVariables(dark) {
+      return dark
+        ? {
+            fontFamily: '"Geneva", system-ui, sans-serif',
+            fontSize: '10px',
+            primaryColor: '#2c2c30',
+            primaryBorderColor: 'rgba(255,255,255,0.22)',
+            primaryTextColor: '#ededf0',
+            lineColor: '#9a9aa2',
+            secondaryColor: '#27272b',
+            tertiaryColor: '#1e1e21'
+          }
+        : {
+            fontFamily: '"Geneva", system-ui, sans-serif',
+            fontSize: '10px',
+            primaryColor: '#f0f0f0',
+            primaryBorderColor: '#ccc',
+            primaryTextColor: '#000',
+            lineColor: '#666',
+            secondaryColor: '#f8f8f8',
+            tertiaryColor: '#fff'
+          };
+    }
+    async function renderMermaid() {
+      if (diagrams.length === 0) return;
+      var dark = !!window.__ryosDocsDark;
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: 'base',
+        securityLevel: 'loose',
+        themeVariables: themeVariables(dark),
+        flowchart: { curve: 'basis', padding: 8, nodeSpacing: 30, rankSpacing: 30 },
+        sequence: { actorFontSize: 10, messageFontSize: 10, noteFontSize: 10 }
+      });
+      diagrams.forEach(function (el) {
+        var src = el.getAttribute('data-mermaid-src');
+        if (src !== null) {
+          el.removeAttribute('data-processed');
+          // Restore the raw diagram definition as text (not innerHTML): mermaid
+          // reads the source from textContent, and the definition contains
+          // characters like ">" / "-->" that must not be parsed as HTML.
+          el.textContent = src;
+        }
+      });
+      try {
+        await mermaid.run({ nodes: diagrams });
+      } catch (e) {
+        /* ignore mermaid parse/render errors */
+      }
+    }
+    window.__ryosDocsRenderMermaid = renderMermaid;
+    renderMermaid();
+  </script>
+</body>
+</html>
