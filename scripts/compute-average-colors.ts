@@ -25,7 +25,6 @@ const GAME_IMAGE_PATHS: { id: string; path: string }[] = [
   { id: "princeofpersia", path: "public/assets/games/images/prince.webp" },
   { id: "aladdin", path: "public/assets/games/images/aladdin.webp" },
   { id: "oregontrail", path: "public/assets/games/images/oregon-trail.webp" },
-  { id: "commandandconquer", path: "public/assets/games/images/command-conquer.webp" },
   { id: "atrain", path: "public/assets/games/images/a-train.webp" },
   { id: "simrefinery", path: "public/assets/games/images/simrefinery.webp" },
 ];

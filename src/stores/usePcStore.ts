@@ -52,13 +52,8 @@ const DEFAULT_GAMES: Game[] = [
     image: "/assets/games/images/oregon-trail.webp",
     year: 1990,
   },
-  {
-    id: "commandandconquer",
-    name: "Command & Conquer",
-    path: "/assets/games/jsdos/command-conquer.jsdos",
-    image: "/assets/games/images/command-conquer.webp",
-    year: 1995,
-  },
+  // Local change: Command & Conquer is not included. Its 70 MB file is over the
+  // static host's per-file limit.
   {
     id: "atrain",
     name: "A-Train",
